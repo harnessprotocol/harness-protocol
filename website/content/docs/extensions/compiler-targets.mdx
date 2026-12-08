@@ -16,23 +16,25 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Purpose
 
-The Harness Protocol defines a single source format — `harness.yaml` — for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Cursor, `.windsurfrules` for Windsurf. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
+The Harness Protocol defines a single source format — `harness.yaml` — for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Grok Build, `.windsurfrules` for Windsurf. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
 
 The harness compiler solves this. Given one `harness.yaml`, it generates the idiomatic configuration files for each supported target tool. The mapping is deterministic and documented here so that any conformant implementation can produce consistent output.
 
 ### Scope note
 
-The compiler is a **harness-kit feature**, not a protocol mechanism. The protocol defines the `harness.yaml` schema and semantics; what a tool does with those semantics at apply time is the implementation's concern. The reason this mapping is documented in the spec repository (rather than only in harness-kit's documentation) is to establish a shared reference for other implementations. An independent harness manager that wants to compile to Claude Code and Cursor should produce the same output that harness-kit produces. Consistency across implementations benefits the ecosystem.
+The compiler is a **harness-kit feature**, not a protocol mechanism. The protocol defines the `harness.yaml` schema and semantics; what a tool does with those semantics at apply time is the implementation's concern. The reason this mapping is documented in the spec repository (rather than only in harness-kit's documentation) is to establish a shared reference for other implementations. An independent harness manager that wants to compile to Claude Code and Grok Build should produce the same output that harness-kit produces. Consistency across implementations benefits the ecosystem.
 
 ---
 
 ## Target Mapping
 
+Cursor and Windsurf are now named Grok Build and Devin. Grok Build kept the `.cursor/` paths below; the Windsurf columns show the Windsurf-era paths this sketch was written against, which Devin no longer uses as its main config.
+
 ### Instructions
 
 Instructions are the most significant compiler output. The three instruction slots — `operational`, `behavioral`, `identity` — map to different files in each target tool.
 
-| Harness slot | Claude Code | GitHub Copilot | Cursor | Windsurf |
+| Harness slot | Claude Code | GitHub Copilot | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `instructions.operational` | `CLAUDE.md` | `.github/copilot-instructions.md` | `.cursor/rules/harness.mdc` | `.windsurfrules` |
 | `instructions.behavioral` | `AGENT.md` | `.github/instructions/behavioral.instructions.md` | `.cursor/rules/behavioral.mdc` | (merged into `.windsurfrules`) |
@@ -47,7 +49,7 @@ Instructions are the most significant compiler output. The three instruction slo
 
 **Identity slot (Claude Code only)**: The `identity` slot maps to `SOUL.md`, which is a Claude Code convention for a persistent self-model file. Other tools do not support this concept. The compiler omits `SOUL.md` generation for non-Claude-Code targets. When `identity: null` is declared, no `SOUL.md` is written even for Claude Code.
 
-**Cursor rules format**: Cursor's `.mdc` format (Markdown with metadata frontmatter) requires a frontmatter block. The compiler adds standard frontmatter when generating `.cursor/rules/harness.mdc`:
+**Grok Build rules format**: Grok Build's `.mdc` format (Markdown with metadata frontmatter) requires a frontmatter block. The compiler adds standard frontmatter when generating `.cursor/rules/harness.mdc`:
 
 ```markdown
 ---
@@ -63,7 +65,7 @@ alwaysApply: true
 
 MCP server declarations compile to tool-specific JSON configuration files.
 
-| Harness field | Claude Code | GitHub Copilot / VS Code | Cursor | Windsurf |
+| Harness field | Claude Code | GitHub Copilot / VS Code | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `mcp-servers` | `.mcp.json` | `.vscode/mcp.json` | `.cursor/mcp.json` | `.windsurf/mcp.json` |
 
@@ -87,7 +89,7 @@ Note: the harness YAML key `transport` maps to the MCP JSON key `type`. The comp
 
 Permissions are the most implementation-specific section. AI coding tools have diverging mechanisms for controlling tool access.
 
-| Harness field | Claude Code | GitHub Copilot | Cursor | Windsurf |
+| Harness field | Claude Code | GitHub Copilot | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `permissions.tools.allow` | `settings.json` `allowedTools` | GitHub organization policy | `.cursor/rules` permission annotations | `.windsurfrules` annotations |
 | `permissions.tools.deny` | `settings.json` `denyListedTools` | GitHub organization policy | `.cursor/rules` permission annotations | `.windsurfrules` annotations |
@@ -107,7 +109,7 @@ Permissions are the most implementation-specific section. AI coding tools have d
 }
 ```
 
-**Copilot, Cursor, Windsurf**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance — human-readable text injected into the operational instructions file that describes the intended permissions:
+**Copilot, Grok Build, Windsurf**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance — human-readable text injected into the operational instructions file that describes the intended permissions:
 
 ```markdown
 ## Tool Permissions
@@ -150,15 +152,15 @@ Skills now have a cross-platform representation via the portable SKILL.md (Agent
 
 Skills compile to tool-specific directory structures following the portable SKILL.md (Agent Skills) standard. The harness `skills` section (and any plugin-bundled skills) is the source. Each skill is a named directory containing a `SKILL.md` file; the containing directory path varies by tool and scope (global vs. project-local).
 
-| Concept | Claude Code | Cursor | Copilot |
+| Concept | Claude Code | Grok Build | Copilot |
 |---|---|---|---|
 | Skill directory (global) | `~/.claude/skills/<name>/` | N/A | N/A |
 | Skill directory (project) | N/A | `.cursor/skills/<name>/` or `.agents/skills/<name>/` | `.github/skills/<name>/` or `.agents/skills/<name>/` |
 | Skill file | `SKILL.md` | `SKILL.md` | `SKILL.md` |
 
-`.agents/skills/` is the conventional project-local shared skills location, supported by both Cursor and Copilot. When compiling for either of those targets, the compiler defaults to `.agents/skills/<name>/` unless the harness explicitly declares a tool-specific override.
+`.agents/skills/` is the conventional project-local shared skills location, supported by both Grok Build and Copilot. When compiling for either of those targets, the compiler defaults to `.agents/skills/<name>/` unless the harness explicitly declares a tool-specific override.
 
-**Frontmatter adaptation rules** when compiling from Claude Code's SKILL.md format to Cursor or Copilot targets:
+**Frontmatter adaptation rules** when compiling from Claude Code's SKILL.md format to Grok Build or Copilot targets:
 
 - `dependencies` → `compatibility`: renamed if present
 - `name`: must match the containing folder name; maximum 64 characters, lowercase letters and hyphens only
@@ -275,7 +277,7 @@ harness compile [--target <target>] [--dry-run] [--clean]
 
 **Options:**
 
-`--target <target>` — One of `claude-code`, `copilot`, `cursor`, `windsurf`, or `all`. Default: `all`. When `all`, the compiler generates output for all supported targets.
+`--target <target>` — One of `claude-code`, `copilot`, `cursor`, `windsurf`, or `all`. Default: `all`. When `all`, the compiler generates output for all supported targets. The ids `cursor` and `windsurf` are kept for compatibility: implementations may also accept `grok-build` and `devin`, the names of the renamed tools.
 
 `--dry-run` — Print what would be written without writing any files. Useful for reviewing compiler output before committing to it.
 

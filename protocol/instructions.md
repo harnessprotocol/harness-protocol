@@ -8,7 +8,7 @@ This document specifies the `instructions:` section of `harness.yaml`. Instructi
 
 Different AI coding tools use different files and mechanisms to give the agent standing context:
 
-| Slot | AGENTS.md (cross-tool) | Claude Code | GitHub Copilot | Cursor |
+| Slot | AGENTS.md (cross-tool) | Claude Code | GitHub Copilot | Grok Build |
 |------|-----------------------|-------------|----------------|--------|
 | `operational` | `AGENTS.md` | `CLAUDE.md` | `.github/copilot-instructions.md` | `.cursor/rules/` |
 | `behavioral` | `AGENTS.md` (appended) | `AGENT.md` | Behavioral preference file (tool-defined) | Behavioral settings file (tool-defined) |
@@ -24,7 +24,7 @@ The three slots are independent. A harness may declare any combination of them. 
 
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
-| `operational` | string or null | No | — | Instructions for how to work: build commands, architecture, gotchas, project conventions. Maps to `AGENTS.md` (the cross-tool standard), `CLAUDE.md` (Claude Code), `.github/copilot-instructions.md` (Copilot), `.cursor/rules/` (Cursor). |
+| `operational` | string or null | No | — | Instructions for how to work: build commands, architecture, gotchas, project conventions. Maps to `AGENTS.md` (the cross-tool standard), `CLAUDE.md` (Claude Code), `.github/copilot-instructions.md` (Copilot), `.cursor/rules/` (Grok Build). |
 | `behavioral` | string or null | No | — | Instructions for how to behave: communication tone, autonomy level, workflow conventions, what to ask vs. proceed silently. Maps to `AGENT.md` (Claude Code), an appended section of `AGENTS.md`, and behavioral preference files in other harnesses. |
 | `identity` | string or null | No | — | Identity framing for the agent: values, relationship context, persistent self-model. Maps to `SOUL.md` (Claude Code). Set to `null` to explicitly declare that this harness provides no identity instructions. Not all harness implementations support this slot; implementations that do not support it MUST ignore it (not error). |
 | `import-mode` | enum | No | `merge` | How this harness's instructions combine with inherited instructions from `extends`. Values: `merge`, `replace`, `skip`. See Import Modes below. |
