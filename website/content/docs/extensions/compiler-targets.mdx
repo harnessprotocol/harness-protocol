@@ -16,7 +16,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Purpose
 
-The Harness Protocol defines a single source format — `harness.yaml` — for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Grok Build, `.windsurfrules` for Devin. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
+The Harness Protocol defines a single source format — `harness.yaml` — for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Grok Build, `.windsurfrules` for Windsurf. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
 
 The harness compiler solves this. Given one `harness.yaml`, it generates the idiomatic configuration files for each supported target tool. The mapping is deterministic and documented here so that any conformant implementation can produce consistent output.
 
@@ -28,17 +28,19 @@ The compiler is a **harness-kit feature**, not a protocol mechanism. The protoco
 
 ## Target Mapping
 
+Cursor and Windsurf are now named Grok Build and Devin. Grok Build kept the `.cursor/` paths below; the Windsurf columns show the Windsurf-era paths this sketch was written against, which Devin no longer uses as its main config.
+
 ### Instructions
 
 Instructions are the most significant compiler output. The three instruction slots — `operational`, `behavioral`, `identity` — map to different files in each target tool.
 
-| Harness slot | Claude Code | GitHub Copilot | Grok Build | Devin |
+| Harness slot | Claude Code | GitHub Copilot | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `instructions.operational` | `CLAUDE.md` | `.github/copilot-instructions.md` | `.cursor/rules/harness.mdc` | `.windsurfrules` |
 | `instructions.behavioral` | `AGENT.md` | `.github/instructions/behavioral.instructions.md` | `.cursor/rules/behavioral.mdc` | (merged into `.windsurfrules`) |
 | `instructions.identity` | `SOUL.md` | (not supported — omit) | (not supported — omit) | (not supported — omit) |
 
-**Behavioral slot merging (Devin)**: Devin does not have a separate behavioral configuration file. The compiler merges behavioral content into `.windsurfrules` after operational content, with a section header:
+**Behavioral slot merging (Windsurf)**: Windsurf does not have a separate behavioral configuration file. The compiler merges behavioral content into `.windsurfrules` after operational content, with a section header:
 
 ```
 ## Behavioral Preferences
@@ -63,7 +65,7 @@ alwaysApply: true
 
 MCP server declarations compile to tool-specific JSON configuration files.
 
-| Harness field | Claude Code | GitHub Copilot / VS Code | Grok Build | Devin |
+| Harness field | Claude Code | GitHub Copilot / VS Code | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `mcp-servers` | `.mcp.json` | `.vscode/mcp.json` | `.cursor/mcp.json` | `.windsurf/mcp.json` |
 
@@ -87,7 +89,7 @@ Note: the harness YAML key `transport` maps to the MCP JSON key `type`. The comp
 
 Permissions are the most implementation-specific section. AI coding tools have diverging mechanisms for controlling tool access.
 
-| Harness field | Claude Code | GitHub Copilot | Grok Build | Devin |
+| Harness field | Claude Code | GitHub Copilot | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `permissions.tools.allow` | `settings.json` `allowedTools` | GitHub organization policy | `.cursor/rules` permission annotations | `.windsurfrules` annotations |
 | `permissions.tools.deny` | `settings.json` `denyListedTools` | GitHub organization policy | `.cursor/rules` permission annotations | `.windsurfrules` annotations |
@@ -107,7 +109,7 @@ Permissions are the most implementation-specific section. AI coding tools have d
 }
 ```
 
-**Copilot, Grok Build, Devin**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance — human-readable text injected into the operational instructions file that describes the intended permissions:
+**Copilot, Grok Build, Windsurf**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance — human-readable text injected into the operational instructions file that describes the intended permissions:
 
 ```markdown
 ## Tool Permissions
