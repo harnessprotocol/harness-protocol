@@ -8,7 +8,7 @@ This document specifies the `instructions:` section of `harness.yaml`. Instructi
 
 Different AI coding tools use different files and mechanisms to give the agent standing context:
 
-| Slot | AGENTS.md (cross-tool) | Claude Code | GitHub Copilot | Cursor |
+| Slot | AGENTS.md (cross-tool) | Claude Code | GitHub Copilot | Grok Build |
 |------|-----------------------|-------------|----------------|--------|
 | `operational` | `AGENTS.md` | `CLAUDE.md` | `.github/copilot-instructions.md` | `.cursor/rules/` |
 | `behavioral` | `AGENTS.md` (appended) | `AGENT.md` | Behavioral preference file (tool-defined) | Behavioral settings file (tool-defined) |
