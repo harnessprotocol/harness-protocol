@@ -11,9 +11,9 @@ This document specifies how MCP (Model Context Protocol) servers are declared in
 
 ## Why Harness Profiles Declare MCP Servers
 
-MCP servers are the primary mechanism by which AI coding tools gain access to domain-specific tools: databases, APIs, file systems, search indexes, and more. Without a portable declaration format, a developer who configures a PostgreSQL MCP server in Claude Code must reconfigure it from scratch in Cursor, and again when onboarding a new teammate. The configuration is tied to the tool, not to the project or the developer's workflow.
+MCP servers are the primary mechanism by which AI coding tools gain access to domain-specific tools: databases, APIs, file systems, search indexes, and more. Without a portable declaration format, a developer who configures a PostgreSQL MCP server in Claude Code must reconfigure it from scratch in Grok Build, and again when onboarding a new teammate. The configuration is tied to the tool, not to the project or the developer's workflow.
 
-The `mcp-servers:` section in `harness.yaml` decouples server configuration from any specific AI coding tool. A harness author declares what MCP servers the harness needs — including how to start them and what environment variables they require — and a conformant implementation handles lifecycle management. The same declaration runs in Claude Code, Cursor, Copilot, or any other conformant harness implementation.
+The `mcp-servers:` section in `harness.yaml` decouples server configuration from any specific AI coding tool. A harness author declares what MCP servers the harness needs — including how to start them and what environment variables they require — and a conformant implementation handles lifecycle management. The same declaration runs in Claude Code, Grok Build, Copilot, or any other conformant harness implementation.
 
 This is analogous to how `docker-compose.yml` declares services without tying them to a specific machine: the declaration is portable; the execution is local.
 
