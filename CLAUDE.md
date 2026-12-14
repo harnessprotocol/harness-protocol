@@ -6,7 +6,7 @@
 
 ```bash
 cd website && npm run dev     # dev server at localhost:3000
-cd website && npm run build   # production build; also the GitHub Actions deploy trigger
+cd website && npm run build   # production build
 ```
 
 ### Schema validation
@@ -29,7 +29,7 @@ ajv validate -s schema/draft/plugin.schema.json  -d <path-to-plugin-manifest.jso
 - **Spec-only repo.** No implementation code lives here. The reference implementation is in a separate repo.
 - **JSON Schema is the source of truth.** `schema/draft/harness.schema.json` and `schema/draft/plugin.schema.json` are canonical. `website/public/schema/v1/*.json` is the published mirror — keep in sync on release.
 - **Dual spec surfaces.** `protocol/*.md` is authoritative spec prose. `website/content/docs/specification/*.mdx` mirrors it for the docs site. Changing one without the other is a bug — always update both in the same commit.
-- **Deployment.** GitHub Actions deploys to Cloudflare Workers on push to `main`. Never run `npm run deploy` locally — all deploys go through CI.
+- **No deploys from this repo.** harnessprotocol.io and harnessprotocol.ai are served by `harnessprotocol/harnessprotocol.io`, which deploys the `harness-protocol` Worker. `website/wrangler.jsonc` still names that Worker, so never run `wrangler deploy` or `opennextjs-cloudflare deploy` from `website/`: it would overwrite the live site.
 - **`heps/` directory.** Contains accepted HEPs. HEP-1 bootstrapped the process; new HEPs follow the format in CONTRIBUTING.md.
 
 ## Gotchas
