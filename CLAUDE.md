@@ -19,9 +19,9 @@ pip install check-jsonschema
 check-jsonschema --schemafile schema/draft/harness.schema.json examples/*.yaml
 
 # Option B — ajv-cli (Node.js)
-npm install -g ajv-cli
-ajv validate -s schema/draft/harness.schema.json -d examples/minimal.harness.yaml
-ajv validate -s schema/draft/plugin.schema.json  -d <path-to-plugin-manifest.json>
+npm install -g ajv-cli ajv-formats
+ajv validate --spec=draft2020 -c ajv-formats -s schema/draft/harness.schema.json -d examples/minimal.harness.yaml
+ajv validate --spec=draft2020 -c ajv-formats -s schema/draft/plugin.schema.json -d <path-to-plugin-manifest.json>
 ```
 
 ## Architecture
@@ -41,5 +41,5 @@ ajv validate -s schema/draft/plugin.schema.json  -d <path-to-plugin-manifest.jso
 - **`source: "owner/repo"` resolves from GitHub.** `./` prefix means local path. No other schemes in v1.
 - **`$id` URLs are production-baked.** `https://harnessprotocol.io/schema/v1/...` — never change these without a spec version bump.
 - **HEP required for normative changes.** Editorial changes (typos, wording, examples, formatting) go direct to PR. Any change that affects how a compliant implementation must behave requires a HEP.
-- **Schema snapshots happen at release.** `schema/draft/` → `schema/YYYY-MM-DD/` when a version ships. The first release hasn't happened yet.
+- **Schema snapshots happen at release.** `schema/draft/` → `schema/YYYY-MM-DD/` when a version ships. Snapshots so far: 2026-04-18, 2026-06-05, 2026-07-27.
 - **pnpm `overrides` live in `website/pnpm-workspace.yaml`, not `package.json`.** pnpm 11 and later ignore the `pnpm` field, and Dependabot resolves `website/` with the newest pnpm because there is no `packageManager` pin. Overrides left in `package.json` vanish from its lockfile PRs, which then fail `pnpm install --frozen-lockfile` with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. `eval/` pins `packageManager: pnpm@10.29.1`, so its `pnpm.overrides` still works; move them too before raising that pin to 11 or later.

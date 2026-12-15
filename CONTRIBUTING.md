@@ -98,7 +98,7 @@ HEPs are numbered sequentially: HEP-1, HEP-2, HEP-3, and so on. HEP-0 is this do
 
 ### HEP Format
 
-HEPs live in the [`heps/`](heps/) directory. Each HEP is a Markdown file named `hep-NNN.md`. A HEP must contain the following sections:
+HEPs live in the [`heps/`](heps/) directory. Each HEP is a Markdown file named `hep-NNNN-short-title.md`. A HEP must contain the following sections:
 
 ```
 ---
@@ -125,7 +125,7 @@ describe exactly what a conformant implementation must do differently.
 ## Rationale
 
 Why was this specific design chosen? What tradeoffs were made? How does it align
-with the design principles in PRINCIPLES.md? Address any design alternatives that
+with the design principles in protocol/principles.md? Address any design alternatives that
 were considered and why they were not chosen.
 
 ## Backward Compatibility
@@ -148,7 +148,7 @@ Accepted status.
 ### Submitting a HEP
 
 1. Open an issue describing the problem you want to solve. This is required before drafting a HEP: it lets the community validate that the problem is real before significant effort goes into the proposal.
-2. Once there is rough agreement on the problem, fork the repository, create `heps/hep-NNN.md` (use the next available number), and write the HEP in Draft status.
+2. Once there is rough agreement on the problem, fork the repository, create `heps/hep-NNNN-short-title.md` (use the next available number), and write the HEP in Draft status.
 3. Open a pull request. The PR title should be `HEP-NNN: <title>`.
 4. Find a sponsor: tag relevant maintainers in the PR and post in any community channels. Add the sponsor's name to the `sponsor:` frontmatter field.
 5. When the HEP is complete and has a sponsor, change its status to Review in the PR.
@@ -214,8 +214,8 @@ check-jsonschema --schemafile schema/draft/harness.schema.json examples/minimal.
 Using `ajv` (Node.js):
 
 ```sh
-npm install -g ajv-cli
-ajv validate -s schema/draft/harness.schema.json -d examples/minimal.harness.yaml
+npm install -g ajv-cli ajv-formats
+ajv validate --spec=draft2020 -c ajv-formats -s schema/draft/harness.schema.json -d examples/minimal.harness.yaml
 ```
 
 All example files in `examples/` must pass validation. If you add or modify examples, validate them before submitting a PR.

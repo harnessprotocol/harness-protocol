@@ -93,7 +93,7 @@ Do not report this here: "Plugin X does Y bad thing."
 
 ### MCP Servers Behaving Unexpectedly
 
-Remote MCP servers (`http`, `sse`, `ws`) are explicitly classified as untrusted by the spec. The spec requires implementations to surface server URLs to users during import review and treats server responses as untrusted content. What a specific MCP server does with the tool calls it receives is entirely outside the spec's authority. A server that logs your queries, returns prompt injection payloads, or probes your network is behaving badly, but that is an issue with that server's operator, not with the Harness Protocol spec.
+Remote MCP servers (`streamable-http`, its alias `http`, `sse`, `ws`) are explicitly classified as untrusted by the spec. The spec requires implementations to surface server URLs to users during import review and treats server responses as untrusted content. What a specific MCP server does with the tool calls it receives is entirely outside the spec's authority. A server that logs your queries, returns prompt injection payloads, or probes your network is behaving badly, but that is an issue with that server's operator, not with the Harness Protocol spec.
 
 Do not report this here: "The MCP server at X is doing Y."
 

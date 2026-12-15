@@ -1,0 +1,69 @@
+---
+title: Quickstart
+description: Write a harness.yaml, validate it and preview what it configures.
+---
+
+## 1. Write the file
+
+Save this as `harness.yaml` in your project:
+
+```yaml
+$schema: https://harnessprotocol.io/schema/v1/harness.schema.json
+version: "1"
+
+metadata:
+  name: my-project
+  description: Shared agent setup for this repository.
+
+mcp-servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "."]
+
+permissions:
+  tools:
+    deny: ["mcp__*__delete_*"]
+```
+
+It declares one MCP server and denies MCP tools whose names start with `delete_`.
+
+## 2. Validate it
+
+With the reference implementation, harness-kit (Node.js 24 or later):
+
+```bash
+npx @harnessprotocol/cli validate harness.yaml
+```
+
+Or with any JSON Schema 2020-12 validator:
+
+```bash
+pip install check-jsonschema
+```
+
+```bash
+check-jsonschema --schemafile https://harnessprotocol.io/schema/v1/harness.schema.json harness.yaml
+```
+
+The `$schema` line also gives you completion and inline errors in editors that read JSON Schema, such as VS Code with a YAML extension.
+
+## 3. Preview, then apply
+
+Preview the native config files harness-kit would write. Nothing changes on disk:
+
+```bash
+npx @harnessprotocol/cli apply harness.yaml
+```
+
+The preview lists each file and warns when a tool cannot enforce a permission. Read it, then write the files:
+
+```bash
+npx @harnessprotocol/cli apply harness.yaml --yes
+```
+
+## Next
+
+- [Profile Schema](../specification/profile-schema): every field
+- [Examples](./examples): larger profiles to copy from
+- [Security](../security): what to check before using someone else's file
