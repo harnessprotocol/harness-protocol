@@ -3,7 +3,7 @@ title: Design Principles
 description: The values that guide Harness Protocol design decisions and HEP evaluation.
 ---
 
-These principles exist to make decisions consistent, not to make them automatic — every principle involves judgment. They guide how the Harness Protocol is designed, how proposals are evaluated, and how tradeoffs are resolved. When a new feature is proposed or an existing rule is questioned, these principles are the rubric.
+These principles exist to make decisions consistent, not to make them automatic: every principle involves judgment. They guide how the Harness Protocol is designed, how proposals are evaluated, and how tradeoffs are resolved. When a new feature is proposed or an existing rule is questioned, these principles are the rubric.
 
 HEP authors should consult this document before drafting a proposal. A proposal that conflicts with one of these principles is not automatically rejected, but it must address the conflict explicitly in its Rationale section.
 
@@ -45,13 +45,13 @@ Harness configurations should work across all conformant implementations, not on
 
 Protocol additions are permanent. Once a field is in the normative spec and implementations have shipped against it, removing it is a breaking change that disrupts every deployed harness relying on it. Every HEP is a permanent commitment to support the added surface indefinitely.
 
-This is not an argument against change — the protocol must evolve. It is an argument for deliberate change. A proposal should be evaluated not only on whether it is useful but on whether it is worth the permanent commitment. A "no" today keeps the option open; a "yes" closes it.
+This is not an argument against change; the protocol must evolve. It is an argument for deliberate change. A proposal should be evaluated not only on whether it is useful but on whether it is worth the permanent commitment. A "no" today keeps the option open; a "yes" closes it.
 
 ---
 
 ## Validate early
 
-The application pipeline runs all validation — schema validation, behavioral constraint checks, declaration coverage requirements — before any configuration reaches the agent. A harness that fails validation at any step is not applied at all. There is no partial application.
+The application pipeline runs all validation (schema validation, behavioral constraint checks, declaration coverage requirements) before any configuration reaches the agent. A harness that fails validation at any step is not applied at all. There is no partial application.
 
 This means the failure mode for a misconfigured harness is a clear error at load time, not silent misbehavior at runtime. Implementations must not silently degrade or skip validation to be more "compatible." Strictness at validation time is a feature.
 
@@ -61,7 +61,7 @@ This means the failure mode for a misconfigured harness is a clear error at load
 
 Complex harnesses are built from simple building blocks. Profiles compose via `extends`. Fragments provide portable partial configurations. Plugins bundle reusable capability sets. The protocol defines the primitives and the composition rules; the resulting harnesses are the users' domain.
 
-New primitives should not be added to the core schema to accommodate specific composition patterns that can already be expressed with existing ones. If a use case can be built from profiles, fragments, plugins, and inheritance, it should be — not given its own top-level field.
+New primitives should not be added to the core schema to accommodate specific composition patterns that can already be expressed with existing ones. If a use case can be built from profiles, fragments, plugins, and inheritance, it should be, and not given its own top-level field.
 
 ---
 
@@ -71,6 +71,6 @@ The counter-intuitive finding from production AI-maintained codebases is that im
 
 The mechanism: constraint reduces the solution space. Agents given an unconstrained design space make choices that are locally reasonable but globally inconsistent. Constrained agents have fewer degrees of freedom, producing code that is easier to verify, maintain, and compose.
 
-The protocol therefore favors opinionated constraint enforcement over flexibility. Schema-required declarations, strict validation, explicit permission grants, and enforced merge semantics are not bureaucratic overhead — they are the harness doing its job. An implementation that relaxes constraints to be "more compatible" undermines the purpose of the harness.
+The protocol therefore favors opinionated constraint enforcement over flexibility. Schema-required declarations, strict validation, explicit permission grants, and enforced merge semantics are not bureaucratic overhead; they are the harness doing its job. An implementation that relaxes constraints to be "more compatible" undermines the purpose of the harness.
 
-A corollary: as AI systems generate more of a codebase, the rigor that was distributed across human review and careful writing relocates into the harness. The harness is not a convenience layer — it is where engineering discipline lives in an AI-assisted development workflow.
+A corollary: as AI systems generate more of a codebase, the rigor that was distributed across human review and careful writing relocates into the harness. The harness is not a convenience layer; it is where engineering discipline lives in an AI-assisted development workflow.

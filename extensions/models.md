@@ -9,9 +9,9 @@
 
 Every AI coding tool surveyed (15/15 in the March 2026 feature matrix) implements model selection. The Harness Protocol v1 has no way to express model preferences. This is the single largest gap between the spec and the tool landscape.
 
-The `models` section lets a harness profile declare which models should be used for which roles, what reasoning effort to apply, and what provider to prefer — without locking the harness to a specific tool or provider.
+The `models` section lets a harness profile declare which models should be used for which roles, what reasoning effort to apply, and what provider to prefer, without locking the harness to a specific tool or provider.
 
-**Ecosystem note (June 2026).** Two patterns have firmed up since the March matrix. (1) *Reasoning-effort tiers* (e.g., low/medium/high and beyond) are now a common per-request control, distinct from model identity — a portable `models` section should model effort as its own field. (2) *Provider/model allowlists* have moved into enterprise admin tiers: organizations restrict which models or providers may be used, by speed tier or context size. That governance concern is addressed by the [`policy`](../protocol/profile-schema.md#policy) section (a model allowlist is a natural future addition to `policy`), keeping `models` focused on per-role preference and effort while `policy` expresses the org ceiling.
+**Ecosystem note (June 2026).** Two patterns have firmed up since the March matrix. (1) *Reasoning-effort tiers* (e.g., low/medium/high and beyond) are now a common per-request control, distinct from model identity: a portable `models` section should model effort as its own field. (2) *Provider/model allowlists* have moved into enterprise admin tiers: organizations restrict which models or providers may be used, by speed tier or context size. That governance concern is addressed by the [`policy`](../protocol/profile-schema.md#policy) section (a model allowlist is a natural future addition to `policy`), keeping `models` focused on per-role preference and effort while `policy` expresses the org ceiling.
 
 ---
 
@@ -36,7 +36,7 @@ Model references use the `provider/model-id` pattern, which has emerged as the d
 - `google/gemini-2.0-flash`
 - `ollama/llama3`
 
-When a tool is locked to a single provider (Claude Code → Anthropic, Gemini CLI → Google), the `provider/` prefix is optional — the tool ignores it and uses the model ID directly.
+When a tool is locked to a single provider (Claude Code → Anthropic, Gemini CLI → Google), the `provider/` prefix is optional: the tool ignores it and uses the model ID directly.
 
 **Format specification**: Model references match the pattern `[provider/]model-id` where:
 - `provider` is a lowercase identifier (letters, digits, hyphens): e.g., `anthropic`, `openai`, `ollama`
@@ -175,9 +175,9 @@ models:
 This design is informed by the March 2026 feature matrix analysis of 15 AI coding tools:
 
 - **MCP support**: 14/15 (validates multi-tool approach)
-- **BYOM (fully provider-agnostic)**: 6/15 — Aider, OpenCode, Continue, Cline, Roo Code, Kilo Code
-- **Multi-model (some BYOK)**: 4/15 — Cursor, Copilot, Windsurf, JetBrains
-- **Provider-locked**: 4/15 — Claude Code, Gemini CLI, Amazon Q CLI, Devin
+- **BYOM (fully provider-agnostic)**: 6/15: Aider, OpenCode, Continue, Cline, Roo Code, Kilo Code
+- **Multi-model (some BYOK)**: 4/15: Cursor, Copilot, Windsurf, JetBrains
+- **Provider-locked**: 4/15: Claude Code, Gemini CLI, Amazon Q CLI, Devin
 - **Reasoning/effort controls**: 10/15 tools expose some form of this
 
 Source: `research/ai-coding-tools/feature-matrix.md`

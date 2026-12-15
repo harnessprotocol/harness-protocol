@@ -1,19 +1,19 @@
 # Extension Points and Protocol Evolution
 
-**Status:** Normative — Harness Protocol v1+
+**Status:** Normative, Harness Protocol v1+
 **Scope:** Governs all versions
 
 ---
 
 ## Purpose
 
-The Harness Protocol is designed to evolve. New fields will be added, new layers will ship, and implementations will develop their own conventions for features that are not yet standardized. This document describes the mechanisms by which the protocol extends itself — and by which implementations extend it — without breaking existing harness documents or fragmenting the ecosystem.
+The Harness Protocol is designed to evolve. New fields will be added, new layers will ship, and implementations will develop their own conventions for features that are not yet standardized. This document describes the mechanisms by which the protocol extends itself (and by which implementations extend it) without breaking existing harness documents or fragmenting the ecosystem.
 
 There are three distinct extension mechanisms:
 
-1. **The `x-` prefix convention** — for implementation-specific fields that do not need to be standardized
-2. **Reserved fields** — for protocol capabilities that are planned but not yet specified
-3. **The HEP process** — for changes that need to be standardized and adopted by all conformant implementations
+1. **The `x-` prefix convention**: for implementation-specific fields that do not need to be standardized
+2. **Reserved fields**: for protocol capabilities that are planned but not yet specified
+3. **The HEP process**: for changes that need to be standardized and adopted by all conformant implementations
 
 Understanding which mechanism applies to a given extension is the key question. Using the wrong mechanism produces either needless lock-in (a standards process for something only one implementation will ever use) or ecosystem fragmentation (diverging ad-hoc extensions that should have been standardized).
 
@@ -61,7 +61,7 @@ None of these affect what a conformant implementation does. They are read by the
 
 Authors who use `x-` fields must document which implementation(s) support them. A harness file with `x-claude-model: claude-opus-4` is fully valid, but a user applying it with a non-Claude-Code implementation should not expect the model hint to have any effect.
 
-When an `x-` field becomes widely useful — when multiple implementations independently want to support the same concept — it is a candidate for standardization through the HEP process.
+When an `x-` field becomes widely useful (when multiple implementations independently want to support the same concept), it is a candidate for standardization through the HEP process.
 
 ---
 
@@ -122,7 +122,7 @@ The following top-level keys are reserved in v1:
 
 Declares the execution environment type (local, sandbox, container, cloud) and its isolation configuration. Enables harnesses to specify filesystem read/write boundaries, network egress controls, and runtime requirements beyond environment variables. v1 implicitly assumes local execution; this field would make that assumption explicit and portable.
 
-The ecosystem has converged enough to inform this field's eventual design. Coding tools now ship OS-level sandboxes built on the same primitives — Seatbelt on macOS, Landlock/seccomp/bubblewrap on Linux, WSL2 on Windows — exposing filesystem allow/deny paths and network domain allowlists; devcontainers have become the de facto portable hard-isolation boundary; and permission "modes" (plan, accept-edits, auto, bypass) are a widely shared concept for how autonomously an agent may act. A future `execution-environment` HEP would model the portable subset of these (isolation type, filesystem boundaries, network egress, permission posture) while leaving the enforcement mechanism to the implementation. The `permissions` section already declares path and network intent; `execution-environment` would declare *where and how* the agent runs. Until specified, use `x-execution-environment` for experimental needs.
+The ecosystem has converged enough to inform this field's eventual design. Coding tools now ship OS-level sandboxes built on the same primitives (Seatbelt on macOS, Landlock/seccomp/bubblewrap on Linux, WSL2 on Windows), exposing filesystem allow/deny paths and network domain allowlists; devcontainers have become the de facto portable hard-isolation boundary; and permission "modes" (plan, accept-edits, auto, bypass) are a widely shared concept for how autonomously an agent may act. A future `execution-environment` HEP would model the portable subset of these (isolation type, filesystem boundaries, network egress, permission posture) while leaving the enforcement mechanism to the implementation. The `permissions` section already declares path and network intent; `execution-environment` would declare *where and how* the agent runs. Until specified, use `x-execution-environment` for experimental needs.
 
 **Validation behavior for reserved fields:**
 
@@ -154,8 +154,8 @@ When the HEP for a reserved field is accepted and the field is added to the sche
 
 The Harness Protocol uses two distinct version numbers that are easy to confuse:
 
-1. **The `version` field in `harness.yaml`** — the protocol schema version that the document targets (`"1"` for v1)
-2. **The spec release version** — the overall specification release (`v1.0.0`, `v1.1.0`, etc.), tracked in CHANGELOG.md and git tags
+1. **The `version` field in `harness.yaml`**: the protocol schema version that the document targets (`"1"` for v1)
+2. **The spec release version**: the overall specification release (`v1.0.0`, `v1.1.0`, etc.), tracked in CHANGELOG.md and git tags
 
 These evolve at different rates. A spec release of `v1.3.0` still produces documents with `version: "1"` as long as the changes are backward-compatible additions.
 
@@ -272,7 +272,7 @@ For extension points specifically, the HEP should also address:
 
 **Stage 3: Review** (community discussion on the pull request)
 
-The HEP status moves to "Review." Community members and maintainers discuss the proposal. The author revises the draft based on feedback. The goal is rough consensus — a decision the community can live with.
+The HEP status moves to "Review." Community members and maintainers discuss the proposal. The author revises the draft based on feedback. The goal is rough consensus, a decision the community can live with.
 
 **Stage 4: Decision** (maintainers set final status)
 
@@ -294,7 +294,7 @@ Objections based on implementation difficulty in a specific tool are noted but n
 
 The Harness Protocol's value to the ecosystem depends on stability. A format that changes frequently forces harness authors to constantly update their files and forces implementation authors to constantly keep up. The spec makes an explicit stability commitment:
 
-**Major schema versions will be rare.** A new `version` value (breaking change) requires extraordinary justification — a security flaw in the existing model, a fundamental design error that cannot be worked around additively, or a community consensus that the cost of migration is worth the benefit. Convenience is not sufficient justification.
+**Major schema versions will be rare.** A new `version` value (breaking change) requires extraordinary justification: a security flaw in the existing model, a fundamental design error that cannot be worked around additively, or a community consensus that the cost of migration is worth the benefit. Convenience is not sufficient justification.
 
 **Optional field additions will be the primary evolution mechanism.** Most useful additions can be expressed as new optional fields with sensible defaults. This mechanism is backward compatible and requires only a spec update, not a migration guide.
 

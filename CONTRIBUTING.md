@@ -6,12 +6,12 @@ Thank you for your interest in contributing. The Harness Protocol is a vendor-ne
 
 ## Scope of Contributions
 
-This repository contains the **specification** — the normative documents, JSON Schema, and examples that define what a conformant implementation must do. It does not contain the harness-kit implementation (that lives at [github.com/harnessprotocol/harness-kit](https://github.com/harnessprotocol/harness-kit)).
+This repository contains the **specification**: the normative documents, JSON Schema, and examples that define what a conformant implementation must do. It does not contain the harness-kit implementation (that lives at [github.com/harnessprotocol/harness-kit](https://github.com/harnessprotocol/harness-kit)).
 
 Contributions fall into two categories:
 
-- **Editorial changes** — typo fixes, clarifications, improved examples, documentation improvements. These can be submitted as a pull request directly.
-- **Spec changes** — new schema fields, behavioral changes, security model changes, new protocol layers, or anything that would affect what conforming implementations must do. These require a HEP.
+- **Editorial changes**: typo fixes, clarifications, improved examples, documentation improvements. These can be submitted as a pull request directly.
+- **Spec changes**: new schema fields, behavioral changes, security model changes, new protocol layers, or anything that would affect what conforming implementations must do. These require a HEP.
 
 If you are not sure which category your change falls into, open an issue and ask.
 
@@ -67,7 +67,7 @@ Draft → [sponsor found] → Review → Accepted / Rejected / Withdrawn
 | **Withdrawn** | The author withdrew the HEP before a decision was reached |
 | **Dormant** | The HEP has been in Draft for more than 6 months without a sponsor; it is not rejected and can be revived at any time |
 
-**Dormant is not rejection.** A Dormant HEP means no maintainer has taken it on yet — the idea may still be valid. If circumstances change or a sponsor steps forward, the HEP can be moved back to Draft.
+**Dormant is not rejection.** A Dormant HEP means no maintainer has taken it on yet; the idea may still be valid. If circumstances change or a sponsor steps forward, the HEP can be moved back to Draft.
 
 ### Sponsor Requirement
 
@@ -78,7 +78,7 @@ Before a HEP can move to Review, it needs a **named maintainer sponsor**. The sp
 - Updating the HEP status as it progresses
 - Ensuring the proposal meets quality standards before formal review
 
-To find a sponsor: post your Draft HEP in an issue, tag relevant maintainers from [MAINTAINERS.md](MAINTAINERS.md), and ask. The 6-month clock starts when the Draft PR is opened. If no sponsor has claimed the HEP by then, it enters Dormant status — it is preserved and can be revived by any future sponsor.
+To find a sponsor: post your Draft HEP in an issue, tag relevant maintainers from [MAINTAINERS.md](MAINTAINERS.md), and ask. The 6-month clock starts when the Draft PR is opened. If no sponsor has claimed the HEP by then, it enters Dormant status; it is preserved and can be revived by any future sponsor.
 
 ### Prototype Requirement (Standards Track)
 
@@ -147,7 +147,7 @@ Accepted status.
 
 ### Submitting a HEP
 
-1. Open an issue describing the problem you want to solve. This is required before drafting a HEP — it lets the community validate that the problem is real before significant effort goes into the proposal.
+1. Open an issue describing the problem you want to solve. This is required before drafting a HEP: it lets the community validate that the problem is real before significant effort goes into the proposal.
 2. Once there is rough agreement on the problem, fork the repository, create `heps/hep-NNN.md` (use the next available number), and write the HEP in Draft status.
 3. Open a pull request. The PR title should be `HEP-NNN: <title>`.
 4. Find a sponsor: tag relevant maintainers in the PR and post in any community channels. Add the sponsor's name to the `sponsor:` frontmatter field.
@@ -160,9 +160,9 @@ Accepted status.
 
 Use issues for:
 
-- **Questions** — something in the spec is unclear or you want to understand design intent
-- **Bugs in the spec** — a normative statement is incorrect, contradictory, or ambiguous in a way that matters
-- **Enhancement ideas** — a change you want to propose before writing a full HEP
+- **Questions**: something in the spec is unclear or you want to understand design intent
+- **Bugs in the spec**: a normative statement is incorrect, contradictory, or ambiguous in a way that matters
+- **Enhancement ideas**: a change you want to propose before writing a full HEP
 
 Please search existing issues before opening a new one.
 
@@ -177,7 +177,7 @@ Please search existing issues before opening a new one.
 3. Open a pull request with a clear description of what you changed and why.
 4. A maintainer will review and merge if appropriate.
 
-**Spec changes**: Open an issue or HEP first. Do not submit a spec-change PR without a prior HEP being Accepted — it will be closed with a request to go through the process.
+**Spec changes**: Open an issue or HEP first. Do not submit a spec-change PR without a prior HEP being Accepted; it will be closed with a request to go through the process.
 
 ### What Makes a Good Pull Request
 
@@ -194,7 +194,7 @@ Please search existing issues before opening a new one.
 
 ## AI-Assisted Contributions
 
-AI tools are welcome for drafting, editing, and researching contributions. If you used AI assistance, note it briefly in your pull request description — a single sentence is enough.
+AI tools are welcome for drafting, editing, and researching contributions. If you used AI assistance, note it briefly in your pull request description; a single sentence is enough.
 
 The key requirement is that **you understand and stand behind what you contributed**: you can explain the change, articulate why it is needed, and verify that it behaves as described. This matters most for Standards Track HEPs and normative JSON Schema changes, where reviewers may ask you to explain design decisions without the AI.
 

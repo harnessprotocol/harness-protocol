@@ -4,7 +4,7 @@
 
 AI coding tools like Claude Code, Grok Build, and GitHub Copilot each have their own proprietary formats for configuring an agent's context: which tools it can use, what MCP servers are connected, what instructions govern its behavior, what environment variables it needs. A developer who crafts a well-tuned configuration for one tool cannot share it, publish it, or carry it to another team without manual translation. There is no portable unit of "how this agent should work."
 
-The Harness Protocol defines that unit. A **harness** is the complete operational context for an AI coding agent: its plugins, skills, MCP server declarations, environment requirements, behavioral instructions, permissions, governance policy, and inheritance chain. The Harness Protocol specifies a vendor-neutral `harness.yaml` format for describing a harness, a validation model for ensuring it is well-formed and safe, and a layered architecture for exchange and discovery. It is to AI coding harnesses what the Model Context Protocol (MCP) is to tool communication — an open specification that implementations can build against, rather than a product any single vendor owns.
+The Harness Protocol defines that unit. A **harness** is the complete operational context for an AI coding agent: its plugins, skills, MCP server declarations, environment requirements, behavioral instructions, permissions, governance policy, and inheritance chain. The Harness Protocol specifies a vendor-neutral `harness.yaml` format for describing a harness, a validation model for ensuring it is well-formed and safe, and a layered architecture for exchange and discovery. It is to AI coding harnesses what the Model Context Protocol (MCP) is to tool communication: an open specification that implementations can build against, rather than a product any single vendor owns.
 
 ## Notational Conventions
 
@@ -17,8 +17,8 @@ The Harness Protocol is organized into three layers, each building on the previo
 | Layer | Description | Status |
 |-------|-------------|--------|
 | **Schema** | The `harness.yaml` format: structure, validation rules, security model, inheritance semantics | v1 (current) |
-| **Exchange** | Harness-to-harness sharing — a protocol for publishing, fetching, and composing harnesses between tools and teams ("AirDrop for harnesses") | v2 (accepted — HEP-7) |
-| **Registry** | Hosted discovery at harnessprotocol.io — search, publish, version resolution, integrity verification for the broader ecosystem | v2/v3 (draft — HEP-8) |
+| **Exchange** | Harness-to-harness sharing: a protocol for publishing, fetching, and composing harnesses between tools and teams ("AirDrop for harnesses") | v2 (accepted: HEP-7) |
+| **Registry** | Hosted discovery at harnessprotocol.io: search, publish, version resolution, integrity verification for the broader ecosystem | v2/v3 (draft: HEP-8) |
 
 The layers are intentionally decoupled. A tool can implement Schema-layer validation today without any dependency on exchange or registry infrastructure. Exchange has shipped; tools opt in incrementally. Registry will follow the same pattern once accepted.
 
@@ -26,11 +26,11 @@ The layers are intentionally decoupled. A tool can implement Schema-layer valida
 
 Version 1 of the Harness Protocol specifies the **Schema layer**:
 
-- **The `harness.yaml` format** — a structured YAML document with top-level sections for metadata, plugins, skills, architectural constraints, MCP servers, environment declarations, instructions, permissions, governance policy, and inheritance. See [Profile Schema](./profile-schema.md) for the full specification.
-- **The JSON Schema** — a machine-readable schema at `https://harnessprotocol.io/schema/v1/harness.schema.json` that implementations use to validate harness files. The JSON Schema is the authoritative source of truth; this documentation is normative prose on top of it.
-- **The security model** — rules for sensitive environment variables, permission inheritance, integrity verification, and trust boundaries. See [Security](../security/) for details.
-- **The plugin manifest format** — the `plugin.json` format that plugin authors use to declare what their plugin provides and requires. See [Plugin Manifest](./plugin-manifest.md).
-- **The `kind: fragment` mechanism** — a partial harness document that intentionally omits required top-level fields, used as a building block for Exchange-layer composition.
+- **The `harness.yaml` format**: a structured YAML document with top-level sections for metadata, plugins, skills, architectural constraints, MCP servers, environment declarations, instructions, permissions, governance policy, and inheritance. See [Profile Schema](./profile-schema.md) for the full specification.
+- **The JSON Schema**: a machine-readable schema at `https://harnessprotocol.io/schema/v1/harness.schema.json` that implementations use to validate harness files. The JSON Schema is the authoritative source of truth; this documentation is normative prose on top of it.
+- **The security model**: rules for sensitive environment variables, permission inheritance, integrity verification, and trust boundaries. See [Security](../security/) for details.
+- **The plugin manifest format**: the `plugin.json` format that plugin authors use to declare what their plugin provides and requires. See [Plugin Manifest](./plugin-manifest.md).
+- **The `kind: fragment` mechanism**: a partial harness document that intentionally omits required top-level fields, used as a building block for Exchange-layer composition.
 
 ## How It Relates to harness-kit
 
@@ -57,22 +57,22 @@ Conformance to the Harness Protocol does not require using harness-kit. Any impl
 
 The Harness Protocol builds on established standards:
 
-- **[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) / [BCP 14](https://www.rfc-editor.org/info/bcp14)** — Normative language ("MUST", "SHOULD", etc.)
-- **[JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)** — Machine-readable validation
-- **[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)** — Version constraints for plugins and extends
-- **[SPDX License List](https://spdx.org/licenses/)** — License identifiers in metadata
-- **[Model Context Protocol (MCP)](https://modelcontextprotocol.io/)** — Tool communication layer referenced in MCP server declarations
-- **[PEP process](https://peps.python.org/pep-0001/)** — Governance model inspiration for the HEP (Harness Enhancement Proposal) process
+- **[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) / [BCP 14](https://www.rfc-editor.org/info/bcp14)**: Normative language ("MUST", "SHOULD", etc.)
+- **[JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)**: Machine-readable validation
+- **[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)**: Version constraints for plugins and extends
+- **[SPDX License List](https://spdx.org/licenses/)**: License identifiers in metadata
+- **[Model Context Protocol (MCP)](https://modelcontextprotocol.io/)**: Tool communication layer referenced in MCP server declarations
+- **[PEP process](https://peps.python.org/pep-0001/)**: Governance model inspiration for the HEP (Harness Enhancement Proposal) process
 
 ### Interoperation with the agent standards stack
 
-A harness is the portable description that ties together the standards an engineering team already uses. The Harness Protocol interoperates with — and compiles to — the established formats in the ecosystem:
+A harness is the portable description that ties together the standards an engineering team already uses. The Harness Protocol interoperates with, and compiles to, the established formats in the ecosystem:
 
-- **AGENTS.md** — the cross-tool agent-instruction file read natively by most coding tools. The `instructions` section maps to it directly (see [Instructions](./instructions.md)).
-- **Agent Skills (`SKILL.md`)** — the portable skill capability format. The `skills` section declares them directly (see [HEP-4](../heps/hep-0004-skills.md)).
-- **The MCP registry and server cards** — provenance and discovery for MCP servers, referenced by the optional `source` field on server declarations (see [MCP Declarations](./mcp-declarations.md)).
+- **AGENTS.md**: the cross-tool agent-instruction file read natively by most coding tools. The `instructions` section maps to it directly (see [Instructions](./instructions.md)).
+- **Agent Skills (`SKILL.md`)**: the portable skill capability format. The `skills` section declares them directly (see [HEP-4](../heps/hep-0004-skills.md)).
+- **The MCP registry and server cards**: provenance and discovery for MCP servers, referenced by the optional `source` field on server declarations (see [MCP Declarations](./mcp-declarations.md)).
 
-MCP, AGENTS.md, and Agent Skills are stewarded under the **Agentic AI Foundation** at the Linux Foundation. The Harness Protocol is the vendor-neutral layer that declares which of these an agent uses and how they compose — it does not replace any of them.
+MCP, AGENTS.md, and Agent Skills are stewarded under the **Agentic AI Foundation** at the Linux Foundation. The Harness Protocol is the vendor-neutral layer that declares which of these an agent uses and how they compose, and it does not replace any of them.
 
 ---
 
@@ -88,7 +88,7 @@ MCP, AGENTS.md, and Agent Skills are stewarded under the **Agentic AI Foundation
 | [MCP Declarations](./mcp-declarations.md) | MCP server transport types, variable substitution, security |
 | [Instructions](./instructions.md) | Instruction slots, content sources, import modes |
 | [Environment](./environment.md) | Environment variable declarations, sensitive handling |
-| [Fragments](./fragments.md) | `kind: fragment` — partial harness documents for composition |
+| [Fragments](./fragments.md) | `kind: fragment`: partial harness documents for composition |
 | [Source Resolution](./source-resolution.md) | Source resolution algorithm for `owner/repo` and local path references |
 | [Exchange](./exchange.md) | *(v2)* The signed offer envelope and consent-first peer-to-peer sharing flow |
 | [Registry](./registry.md) | *(v2 draft)* Hosted discovery, integrity hashing, namespace design, transparency log |

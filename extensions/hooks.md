@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Hooks let a harness profile react to events in the agent session lifecycle. Without hooks, a harness is a static configuration document: it declares what tools are available, what instructions are active, and what environment variables are required — but it has no way to run code when the harness loads, after a tool executes, or when the session ends.
+Hooks let a harness profile react to events in the agent session lifecycle. Without hooks, a harness is a static configuration document: it declares what tools are available, what instructions are active, and what environment variables are required, but it has no way to run code when the harness loads, after a tool executes, or when the session ends.
 
 Hooks fill this gap. They are the harness's way of saying: when this thing happens, run this script.
 
@@ -18,7 +18,7 @@ Common uses:
 - **Pre-commit validation**: run a test suite before the agent writes to any files in a protected path; block the write if tests fail
 - **Post-session cleanup**: archive the session log, send a summary to a webhook, clean up temporary files created during the session
 
-Hooks are not a general-purpose scripting system. They are narrow lifecycle callbacks with explicit trigger points and explicit failure modes. The design deliberately avoids building a full plugin execution model — that is what plugins are for.
+Hooks are not a general-purpose scripting system. They are narrow lifecycle callbacks with explicit trigger points and explicit failure modes. The design deliberately avoids building a full plugin execution model; that is what plugins are for.
 
 ---
 
@@ -75,7 +75,7 @@ Runs before: the agent processes the result and decides on its next action.
 
 ### `pre-commit`
 
-Triggered before any write operation that modifies a file on disk. The "commit" terminology here is harness-level — it means "before persisting a change," not git commit specifically.
+Triggered before any write operation that modifies a file on disk. The "commit" terminology here is harness-level: it means "before persisting a change," not git commit specifically.
 
 This hook receives the target file path. It can be used to run tests before allowing the write, check that the file is in a permitted path, or validate the file format.
 
@@ -89,7 +89,7 @@ If a `pre-commit` hook fails with `on-failure: error`, the write is blocked. The
 
 Triggered when the session ends, either normally (user closes the session) or by timeout. This is the cleanup hook.
 
-`post-session` hooks run in a best-effort mode. If the process is killed abruptly, there is no guarantee that `post-session` runs. Implementations should design post-session hooks to be idempotent — safe to run multiple times, and safe to skip.
+`post-session` hooks run in a best-effort mode. If the process is killed abruptly, there is no guarantee that `post-session` runs. Implementations should design post-session hooks to be idempotent: safe to run multiple times, and safe to skip.
 
 **Intended for**: session log archiving, summary generation, temporary file cleanup.
 
@@ -97,7 +97,7 @@ Triggered when the session ends, either normally (user closes the session) or by
 
 Triggered before each tool call executes. The hook receives the tool name and call parameters, and can block execution by exiting with a non-zero code when `on-failure: error`.
 
-This is the complement to `post-tool`. While `post-tool` is an observer, `pre-tool` is an interceptor — it can prevent a tool call from executing. This distinction mirrors the pattern in Claude Code (`PreToolUse` / `PostToolUse`), Gemini CLI, Amazon Q CLI, Cursor, Windsurf, and Cline.
+This is the complement to `post-tool`. While `post-tool` is an observer, `pre-tool` is an interceptor; it can prevent a tool call from executing. This distinction mirrors the pattern in Claude Code (`PreToolUse` / `PostToolUse`), Gemini CLI, Amazon Q CLI, Cursor, Windsurf, and Cline.
 
 If a `pre-tool` hook fails with `on-failure: error`, the tool call is blocked. The agent receives an error and may retry with a different approach or tool.
 
@@ -105,7 +105,7 @@ If a `pre-tool` hook fails with `on-failure: error`, the tool call is blocked. T
 
 ### `notification`
 
-Triggered when the agent produces a user-facing notification — a message that requires attention but does not involve a tool call. The hook receives the notification text.
+Triggered when the agent produces a user-facing notification: a message that requires attention but does not involve a tool call. The hook receives the notification text.
 
 This maps to Claude Code's `Notification` event. It is the only hook point that does not involve tool execution.
 
@@ -113,7 +113,7 @@ This maps to Claude Code's `Notification` event. It is the only hook point that 
 
 ### `stop`
 
-Triggered when the agent decides to stop — either because it believes the task is complete, or because it encountered an unrecoverable error. The hook receives the stop reason.
+Triggered when the agent decides to stop: either because it believes the task is complete, or because it encountered an unrecoverable error. The hook receives the stop reason.
 
 A `stop` hook with `on-failure: error` can reject the stop, causing the agent to continue working. This is useful for validation gates: "don't stop until the tests pass."
 
@@ -123,7 +123,7 @@ A `stop` hook with `on-failure: error` can reject the stop, causing the agent to
 
 Triggered before the implementation compacts (truncates/summarizes) the conversation context to fit within the model's context window. The hook receives the current token count and the target count.
 
-This is an advanced hook point. Most users will not need it. It exists because context compaction is a lossy operation — important information can be lost. The hook provides an opportunity to extract or preserve critical context before compaction occurs.
+This is an advanced hook point. Most users will not need it. It exists because context compaction is a lossy operation: important information can be lost. The hook provides an opportunity to extract or preserve critical context before compaction occurs.
 
 **Intended for**: extracting key decisions or state before context loss, logging compaction events, adjusting compaction strategy.
 
@@ -216,11 +216,11 @@ Hooks may write JSON to stdout to inject context back into the agent's conversat
 ```
 
 The `action` field supports:
-- `inject` — Add a message to the agent's context (Cline's context-injection pattern)
-- `cancel` — Block the operation with a structured reason
-- (no output) — The hook ran silently; no context modification
+- `inject`: Add a message to the agent's context (Cline's context-injection pattern)
+- `cancel`: Block the operation with a structured reason
+- (no output): The hook ran silently; no context modification
 
-**Precedence:** stdout action takes priority over exit code. If a hook exits 0 but writes `{"action": "cancel", "message": "..."}`, the operation is cancelled. If a hook exits non-zero but writes no stdout, the `on-failure` rule applies. If both are present and conflict, stdout wins — this allows hooks to provide structured feedback even when blocking.
+**Precedence:** stdout action takes priority over exit code. If a hook exits 0 but writes `{"action": "cancel", "message": "..."}`, the operation is cancelled. If a hook exits non-zero but writes no stdout, the `on-failure` rule applies. If both are present and conflict, stdout wins; this allows hooks to provide structured feedback even when blocking.
 
 This is optional. Hooks that do not write to stdout are treated as silent observers or blockers (based on exit code).
 
@@ -343,7 +343,7 @@ Hooks should write human-readable error messages to stderr. The implementation c
 
 ### Hooks run with harness permissions
 
-A hook script runs with the same operating-system-level permissions as the harness session itself. The harness permission system (`permissions.tools`, `permissions.paths`, `permissions.network`) does not restrict what hook processes can do at the OS level — those constraints apply to the agent's tool calls, not to subprocess execution.
+A hook script runs with the same operating-system-level permissions as the harness session itself. The harness permission system (`permissions.tools`, `permissions.paths`, `permissions.network`) does not restrict what hook processes can do at the OS level; those constraints apply to the agent's tool calls, not to subprocess execution.
 
 This means a `pre-session` hook can, in principle, read any file accessible to the user running the agent. The hook is trusted code, and the user must explicitly trust it.
 
@@ -499,7 +499,7 @@ instructions:
     environment check passes.
 ```
 
-This is brittle — it relies on the agent following the instruction rather than a hard implementation-enforced callback. The v2 `hooks:` system replaces this pattern with a guaranteed execution model.
+This is brittle; it relies on the agent following the instruction rather than a hard implementation-enforced callback. The v2 `hooks:` system replaces this pattern with a guaranteed execution model.
 
 ---
 
@@ -515,9 +515,9 @@ This is brittle — it relies on the agent following the instruction rather than
 
 3. **Conditional hooks**: Should hooks support an `if:` condition (e.g., `if: "env.DB_ENV == 'production'"`)? This would allow hooks that only run in specific contexts without requiring separate profiles.
 
-   *Evidence:* No tool implements conditional hooks. The `matcher` field (from Claude Code) provides tool-scoped conditionality. Full `if:` conditions add complexity for minimal gain. Recommendation: defer — use `matcher` for tool-scoped conditions, and separate profiles for environment-scoped conditions.
+   *Evidence:* No tool implements conditional hooks. The `matcher` field (from Claude Code) provides tool-scoped conditionality. Full `if:` conditions add complexity for minimal gain. Recommendation: defer: use `matcher` for tool-scoped conditions, and separate profiles for environment-scoped conditions.
 
-4. **`post-tool` parameter access**: What format does the hook receive tool call parameters in? Environment variables (limited by env var syntax constraints), JSON on stdin, or a temp file? Tool response values can be large — passing them to hooks requires a defined serialization format.
+4. **`post-tool` parameter access**: What format does the hook receive tool call parameters in? Environment variables (limited by env var syntax constraints), JSON on stdin, or a temp file? Tool response values can be large; passing them to hooks requires a defined serialization format.
 
    *Resolved:* JSON on stdin, based on Gemini CLI's proven JSON stdin/stdout protocol. See the Hook I/O Protocol section above. Results truncated to 64KB.
 
@@ -527,4 +527,4 @@ This is brittle — it relies on the agent following the instruction rather than
 
 6. **Sensitive env disclosure**: The current design requires authors to explicitly opt in sensitive env vars per hook (`sensitive-env:`). Should the default instead be that all harness env vars (including sensitive) are available to hooks, with an explicit exclusion mechanism? The current design is safer but more verbose for scripts that legitimately need database credentials.
 
-   *Evidence:* Claude Code passes all env vars to hooks. Gemini CLI restricts sensitive vars. Recommendation: keep the current explicit opt-in design — it is safer and the verbosity cost is low (one line per sensitive var per hook).
+   *Evidence:* Claude Code passes all env vars to hooks. Gemini CLI restricts sensitive vars. Recommendation: keep the current explicit opt-in design; it is safer and the verbosity cost is low (one line per sensitive var per hook).

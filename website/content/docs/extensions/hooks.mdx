@@ -6,7 +6,7 @@ description: "v2 design sketch: lifecycle hooks system for harness events."
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  **v2 Design Sketch — pre-HEP.** This document describes a planned feature for Harness Protocol v2. It has not been finalized through the HEP process and is subject to change. Use `x-{vendor}-` extension fields for experimental implementations.
+  **v2 Design Sketch: pre-HEP.** This document describes a planned feature for Harness Protocol v2. It has not been finalized through the HEP process and is subject to change. Use `x-{vendor}-` extension fields for experimental implementations.
 </Callout>
 
 **Status:** Design Sketch (pre-HEP)
@@ -16,7 +16,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Purpose
 
-Hooks let a harness profile react to events in the agent session lifecycle. Without hooks, a harness is a static configuration document: it declares what tools are available, what instructions are active, and what environment variables are required — but it has no way to run code when the harness loads, after a tool executes, or when the session ends.
+Hooks let a harness profile react to events in the agent session lifecycle. Without hooks, a harness is a static configuration document: it declares what tools are available, what instructions are active, and what environment variables are required, but it has no way to run code when the harness loads, after a tool executes, or when the session ends.
 
 Hooks fill this gap. They are the harness's way of saying: when this thing happens, run this script.
 
@@ -27,7 +27,7 @@ Common uses:
 - **Pre-commit validation**: run a test suite before the agent writes to any files in a protected path; block the write if tests fail
 - **Post-session cleanup**: archive the session log, send a summary to a webhook, clean up temporary files created during the session
 
-Hooks are not a general-purpose scripting system. They are narrow lifecycle callbacks with explicit trigger points and explicit failure modes. The design deliberately avoids building a full plugin execution model — that is what plugins are for.
+Hooks are not a general-purpose scripting system. They are narrow lifecycle callbacks with explicit trigger points and explicit failure modes. The design deliberately avoids building a full plugin execution model; that is what plugins are for.
 
 ---
 
@@ -84,7 +84,7 @@ Runs before: the agent processes the result and decides on its next action.
 
 ### `pre-commit`
 
-Triggered before any write operation that modifies a file on disk. The "commit" terminology here is harness-level — it means "before persisting a change," not git commit specifically.
+Triggered before any write operation that modifies a file on disk. The "commit" terminology here is harness-level: it means "before persisting a change," not git commit specifically.
 
 This hook receives the target file path. It can be used to run tests before allowing the write, check that the file is in a permitted path, or validate the file format.
 
@@ -96,7 +96,7 @@ If a `pre-commit` hook fails with `on-failure: error`, the write is blocked. The
 
 Triggered when the session ends, either normally (user closes the session) or by timeout. This is the cleanup hook.
 
-`post-session` hooks run in a best-effort mode. If the process is killed abruptly, there is no guarantee that `post-session` runs. Implementations should design post-session hooks to be idempotent — safe to run multiple times, and safe to skip.
+`post-session` hooks run in a best-effort mode. If the process is killed abruptly, there is no guarantee that `post-session` runs. Implementations should design post-session hooks to be idempotent: safe to run multiple times, and safe to skip.
 
 **Intended for**: session log archiving, summary generation, temporary file cleanup.
 
@@ -207,7 +207,7 @@ Hooks should write human-readable error messages to stderr. The implementation c
 
 ### Hooks run with harness permissions
 
-A hook script runs with the same operating-system-level permissions as the harness session itself. The harness permission system (`permissions.tools`, `permissions.paths`, `permissions.network`) does not restrict what hook processes can do at the OS level — those constraints apply to the agent's tool calls, not to subprocess execution.
+A hook script runs with the same operating-system-level permissions as the harness session itself. The harness permission system (`permissions.tools`, `permissions.paths`, `permissions.network`) does not restrict what hook processes can do at the OS level; those constraints apply to the agent's tool calls, not to subprocess execution.
 
 This means a `pre-session` hook can, in principle, read any file accessible to the user running the agent. The hook is trusted code, and the user must explicitly trust it.
 
@@ -337,7 +337,7 @@ instructions:
     environment check passes.
 ```
 
-This is brittle — it relies on the agent following the instruction rather than a hard implementation-enforced callback. The v2 `hooks:` system replaces this pattern with a guaranteed execution model.
+This is brittle; it relies on the agent following the instruction rather than a hard implementation-enforced callback. The v2 `hooks:` system replaces this pattern with a guaranteed execution model.
 
 ---
 
@@ -349,7 +349,7 @@ This is brittle — it relies on the agent following the instruction rather than
 
 3. **Conditional hooks**: Should hooks support an `if:` condition (e.g., `if: "env.DB_ENV == 'production'"`)? This would allow hooks that only run in specific contexts without requiring separate profiles.
 
-4. **`post-tool` parameter access**: What format does the hook receive tool call parameters in? Environment variables (limited by env var syntax constraints), JSON on stdin, or a temp file? Tool response values can be large — passing them to hooks requires a defined serialization format.
+4. **`post-tool` parameter access**: What format does the hook receive tool call parameters in? Environment variables (limited by env var syntax constraints), JSON on stdin, or a temp file? Tool response values can be large; passing them to hooks requires a defined serialization format.
 
 5. **Inheritance and hook ordering**: When multiple parents each declare hooks at the same trigger point, what is the execution order? Is it the same as the `extends` resolution order (left to right, child last)?
 

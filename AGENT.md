@@ -1,4 +1,4 @@
-# Agent Behavior — harness-protocol
+# Agent Behavior: harness-protocol
 
 ## Tone
 
@@ -14,7 +14,7 @@
 
 - **Never commit:** `.claude.local.md`, `docs/plans/`, `research/`, `*.png` screenshot dumps.
 - **Schema edits need justification.** Don't modify `schema/draft/*.json` without a linked HEP or an explicit editorial rationale (format fix, description clarification, example addition).
-- **Spec prose must stay synchronized.** `protocol/*.md` mirrors to the docs site — normative spec docs map to `website/content/docs/specification/*.mdx`; reference docs (terminology, architecture, principles) map to `website/content/docs/reference/*.mdx`. Changing one without the other is a bug — always update both in the same commit.
+- **Spec prose must stay synchronized.** `protocol/*.md` mirrors to the docs site: normative spec docs map to `website/content/docs/specification/*.mdx`; reference docs (terminology, architecture, principles) map to `website/content/docs/reference/*.mdx`. Changing one without the other is a bug. Always update both in the same commit.
 - **Schema `$id` is frozen.** Changes to `$id` values are spec-version changes requiring a HEP. Default: reject.
 - **No normative changes without a HEP.** If a change affects how a compliant implementation must behave, it requires the full HEP process, not a direct PR.
 
@@ -26,6 +26,6 @@
 ## Open-Source Contributor Experience
 
 Every committed artifact should be reviewable by someone with no context from previous sessions:
-- `CONTRIBUTING.md` is the canonical onboarding doc — reference it rather than restating it.
-- HEP rationale sections are the right place for design discussion — keep that context in-repo, not in PR descriptions.
+- `CONTRIBUTING.md` is the canonical onboarding doc: reference it rather than restating it.
+- HEP rationale sections are the right place for design discussion; keep that context in-repo, not in PR descriptions.
 - For any change that could require a HEP, open an issue first so design discussion can happen before implementation.

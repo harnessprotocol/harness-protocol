@@ -6,7 +6,7 @@ description: "v2 design sketch: compiler target declarations for cross-tool conf
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  **v2 Design Sketch — pre-HEP.** This document describes a planned feature for Harness Protocol v2. It has not been finalized through the HEP process and is subject to change. Use `x-{vendor}-` extension fields for experimental implementations.
+  **v2 Design Sketch: pre-HEP.** This document describes a planned feature for Harness Protocol v2. It has not been finalized through the HEP process and is subject to change. Use `x-{vendor}-` extension fields for experimental implementations.
 </Callout>
 
 **Status:** Design Sketch (pre-HEP)
@@ -16,7 +16,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Purpose
 
-The Harness Protocol defines a single source format — `harness.yaml` — for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Grok Build, `.windsurfrules` for Windsurf. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
+The Harness Protocol defines a single source format, `harness.yaml`, for configuration that currently exists in many tool-specific files: `CLAUDE.md` for Claude Code, `.github/copilot-instructions.md` for GitHub Copilot, `.cursor/rules/` for Grok Build, `.windsurfrules` for Windsurf. A developer who uses multiple AI coding tools today maintains separate, diverging configuration files for each tool.
 
 The harness compiler solves this. Given one `harness.yaml`, it generates the idiomatic configuration files for each supported target tool. The mapping is deterministic and documented here so that any conformant implementation can produce consistent output.
 
@@ -32,13 +32,13 @@ Cursor and Windsurf are now named Grok Build and Devin. Grok Build kept the `.cu
 
 ### Instructions
 
-Instructions are the most significant compiler output. The three instruction slots — `operational`, `behavioral`, `identity` — map to different files in each target tool.
+Instructions are the most significant compiler output. The three instruction slots (`operational`, `behavioral`, `identity`) map to different files in each target tool.
 
 | Harness slot | Claude Code | GitHub Copilot | Grok Build | Windsurf |
 |---|---|---|---|---|
 | `instructions.operational` | `CLAUDE.md` | `.github/copilot-instructions.md` | `.cursor/rules/harness.mdc` | `.windsurfrules` |
 | `instructions.behavioral` | `AGENT.md` | `.github/instructions/behavioral.instructions.md` | `.cursor/rules/behavioral.mdc` | (merged into `.windsurfrules`) |
-| `instructions.identity` | `SOUL.md` | (not supported — omit) | (not supported — omit) | (not supported — omit) |
+| `instructions.identity` | `SOUL.md` | (not supported: omit) | (not supported: omit) | (not supported: omit) |
 
 **Behavioral slot merging (Windsurf)**: Windsurf does not have a separate behavioral configuration file. The compiler merges behavioral content into `.windsurfrules` after operational content, with a section header:
 
@@ -109,7 +109,7 @@ Permissions are the most implementation-specific section. AI coding tools have d
 }
 ```
 
-**Copilot, Grok Build, Windsurf**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance — human-readable text injected into the operational instructions file that describes the intended permissions:
+**Copilot, Grok Build, Windsurf**: These tools do not have a standardized JSON permissions format equivalent to Claude Code's `settings.json`. For these targets, the compiler generates instructions-based permission guidance: human-readable text injected into the operational instructions file that describes the intended permissions:
 
 ```markdown
 ## Tool Permissions
@@ -121,7 +121,7 @@ This harness specifies the following tool permissions:
 Please configure your tool's permission settings to match these constraints.
 ```
 
-This is a degraded compilation — it communicates intent but relies on the user to configure the tool rather than the tool enforcing the permissions automatically. The compiler warns when targeting a tool where permissions cannot be machine-enforced:
+This is a degraded compilation; it communicates intent but relies on the user to configure the tool rather than the tool enforcing the permissions automatically. The compiler warns when targeting a tool where permissions cannot be machine-enforced:
 
 ```
 Warning: permissions.tools.deny is not machine-enforceable for target 'cursor'.
@@ -146,7 +146,7 @@ Plugins have no standard cross-tool representation. The compiler does not genera
 
 For Claude Code (which uses harness-kit as its reference implementation), plugins compile to their harness-kit configuration format.
 
-Skills now have a cross-platform representation via the portable SKILL.md (Agent Skills) standard, and are a first-class harness section as of HEP-4 — a skill can be declared directly in `skills[]` or bundled by a plugin. See the [Skills](#skills) section for compilation targets. The plugin *system* itself (marketplaces, install commands) remains Claude Code-specific.
+Skills now have a cross-platform representation via the portable SKILL.md (Agent Skills) standard, and are a first-class harness section as of HEP-4: a skill can be declared directly in `skills[]` or bundled by a plugin. See the [Skills](#skills) section for compilation targets. The plugin *system* itself (marketplaces, install commands) remains Claude Code-specific.
 
 ### Skills
 
@@ -277,11 +277,11 @@ harness compile [--target <target>] [--dry-run] [--clean]
 
 **Options:**
 
-`--target <target>` — One of `claude-code`, `copilot`, `cursor`, `windsurf`, or `all`. Default: `all`. When `all`, the compiler generates output for all supported targets. The ids `cursor` and `windsurf` are kept for compatibility: implementations may also accept `grok-build` and `devin`, the names of the renamed tools.
+`--target <target>`: One of `claude-code`, `copilot`, `cursor`, `windsurf`, or `all`. Default: `all`. When `all`, the compiler generates output for all supported targets. The ids `cursor` and `windsurf` are kept for compatibility: implementations may also accept `grok-build` and `devin`, the names of the renamed tools.
 
-`--dry-run` — Print what would be written without writing any files. Useful for reviewing compiler output before committing to it.
+`--dry-run`: Print what would be written without writing any files. Useful for reviewing compiler output before committing to it.
 
-`--clean` — Remove orphaned marker blocks (from profiles no longer referenced) in addition to updating current profile content.
+`--clean`: Remove orphaned marker blocks (from profiles no longer referenced) in addition to updating current profile content.
 
 **Examples:**
 
@@ -325,7 +325,7 @@ Target: claude-code
 The compiler's target table is expected to expand as new AI coding tools adopt the Harness Protocol or as harness-kit adds support for additional tools. The process for adding a target:
 
 1. Open an issue in the harness-kit repository describing the target and the file format mapping.
-2. Implement the compilation mapping in harness-kit (the target is a harness-kit concern, not a spec concern — no HEP required).
+2. Implement the compilation mapping in harness-kit (the target is a harness-kit concern, not a spec concern, no HEP required).
 3. Document the mapping table in this file (editorial PR to the spec repository, no HEP required since this document is non-normative).
 4. If the new target requires new schema fields to support correctly (e.g., a new section in `harness.yaml` to hold tool-specific configuration), that addition requires a HEP.
 
@@ -335,7 +335,7 @@ The spec's role is to document the canonical mapping. harness-kit's role is to i
 
 ## Relationship to the Protocol
 
-Compilation is an apply-time concept. The `harness.yaml` schema does not encode compilation targets — a harness file does not say "generate CLAUDE.md." The compiler is a layer on top of the schema that makes the harness file actionable for specific tools.
+Compilation is an apply-time concept. The `harness.yaml` schema does not encode compilation targets; a harness file does not say "generate CLAUDE.md." The compiler is a layer on top of the schema that makes the harness file actionable for specific tools.
 
 The protocol's responsibility ends at: "here is a validated, merged harness document." The compiler's responsibility begins at: "take this document and produce the right files for this tool." This separation means:
 

@@ -1,6 +1,6 @@
-# Security Policy — Harness Protocol Specification
+# Security Policy: Harness Protocol Specification
 
-This document covers the security policy for the **Harness Protocol specification** — the format definition, JSON Schema, and normative behavioral rules for conforming implementations.
+This document covers the security policy for the **Harness Protocol specification**: the format definition, JSON Schema, and normative behavioral rules for conforming implementations.
 
 If you are looking for:
 - **harness-kit implementation bugs** → [github.com/harnessprotocol/harness-kit/security/advisories](https://github.com/harnessprotocol/harness-kit/security/advisories)
@@ -17,7 +17,7 @@ The Harness Protocol spec defines:
 - Required behaviors for conforming implementations (confirmation gates, provenance markers, `${VAR}` validation)
 - Trust boundaries between the spec, implementations, profiles, and remote content
 
-A vulnerability in this context is a flaw in the **specification itself** — a design decision or schema constraint that makes the security model unsound in ways that affect all conforming implementations.
+A vulnerability in this context is a flaw in the **specification itself**: a design decision or schema constraint that makes the security model unsound in ways that affect all conforming implementations.
 
 ---
 
@@ -33,18 +33,18 @@ Before importing any `harness.yaml` profile, users should understand the followi
 - Inject instructions into your AI's operational context
 
 **What validation guarantees:**
-- Schema validation confirms the profile's *structure* is valid — required fields are present, forbidden combinations (like `sensitive: true` with a `default`) are absent, and field formats are correct.
+- Schema validation confirms the profile's *structure* is valid: required fields are present, forbidden combinations (like `sensitive: true` with a `default`) are absent, and field formats are correct.
 - Schema validation does **not** verify the *content* of instructions, the safety of declared MCP endpoints, the integrity of referenced plugins (unless `integrity.sha256` is present), or the authenticity of the declared author.
 
 **What you must do yourself:**
 - Read the full profile before confirming import
 - Verify that the profile comes from the source you expect (check the actual repository URL, not just the `metadata.author` field)
-- Review all `env[]` declarations — these are the variables the harness will access from your environment
-- Review all `mcp-servers` entries — especially network-transport servers, which establish outbound connections
+- Review all `env[]` declarations: these are the variables the harness will access from your environment
+- Review all `mcp-servers` entries, especially network-transport servers, which establish outbound connections
 - Inspect `plugins[].source` values for typosquatting (e.g., `org-name` vs `0rg-name`)
 - Treat profiles without `integrity.sha256` on their plugin entries as unverified
 
-**The general rule:** Importing a profile from an unknown author with unverified content is equivalent to running an unknown script from the internet. Your implementation will show you what the profile does before it applies — read it.
+**The general rule:** Importing a profile from an unknown author with unverified content is equivalent to running an unknown script from the internet. Your implementation will show you what the profile does before it applies: read it.
 
 ---
 
@@ -77,7 +77,7 @@ The JSON Schema is normative. A bypass is a vulnerability:
 
 ### Undeclared Variable Access
 
-- A case where the spec's `${VAR}` declaration requirement can be bypassed — i.e., a profile can cause the implementation to pass an environment variable to an MCP server process without that variable appearing in the profile's `env[]` declarations
+- A case where the spec's `${VAR}` declaration requirement can be bypassed, i.e., a profile can cause the implementation to pass an environment variable to an MCP server process without that variable appearing in the profile's `env[]` declarations
 
 ---
 
@@ -87,19 +87,19 @@ The following are outside the scope of the spec's security model. They may be re
 
 ### Plugin Authors Writing Malicious Code
 
-Plugin authors are semi-trusted. The Harness Protocol provides `integrity.sha256` as a content-pinning mechanism and requires implementations to warn when it is absent. Beyond that, plugin code is the plugin author's responsibility. A plugin that steals credentials is a malicious plugin — report it to the plugin author's repository and, if applicable, the registry operator.
+Plugin authors are semi-trusted. The Harness Protocol provides `integrity.sha256` as a content-pinning mechanism and requires implementations to warn when it is absent. Beyond that, plugin code is the plugin author's responsibility. A plugin that steals credentials is a malicious plugin; report it to the plugin author's repository and, if applicable, the registry operator.
 
 Do not report this here: "Plugin X does Y bad thing."
 
 ### MCP Servers Behaving Unexpectedly
 
-Remote MCP servers (`http`, `sse`, `ws`) are explicitly classified as untrusted by the spec. The spec requires implementations to surface server URLs to users during import review and treats server responses as untrusted content. What a specific MCP server does with the tool calls it receives is entirely outside the spec's authority. A server that logs your queries, returns prompt injection payloads, or probes your network is behaving badly — but that is an issue with that server's operator, not with the Harness Protocol spec.
+Remote MCP servers (`http`, `sse`, `ws`) are explicitly classified as untrusted by the spec. The spec requires implementations to surface server URLs to users during import review and treats server responses as untrusted content. What a specific MCP server does with the tool calls it receives is entirely outside the spec's authority. A server that logs your queries, returns prompt injection payloads, or probes your network is behaving badly, but that is an issue with that server's operator, not with the Harness Protocol spec.
 
 Do not report this here: "The MCP server at X is doing Y."
 
 ### Implementation Bugs in harness-kit or Other Implementations
 
-If harness-kit fails to enforce a confirmation gate, incorrectly validates a hash, or silently applies a profile — those are harness-kit bugs. Report them to [github.com/harnessprotocol/harness-kit/security/advisories](https://github.com/harnessprotocol/harness-kit/security/advisories).
+If harness-kit fails to enforce a confirmation gate, incorrectly validates a hash, or silently applies a profile, those are harness-kit bugs. Report them to [github.com/harnessprotocol/harness-kit/security/advisories](https://github.com/harnessprotocol/harness-kit/security/advisories).
 
 The spec defines the required behavior. Whether a specific implementation correctly implements that behavior is the implementation's concern.
 
@@ -107,7 +107,7 @@ Do not report this here: "harness-kit doesn't show the confirmation dialog."
 
 ### User Decisions After Full Disclosure
 
-If a user reviews a profile's full content, reads all the warnings an implementation displays, and then chooses to import a profile that does something harmful — that is a user decision, not a spec vulnerability. The spec's security model is based on informed consent, not prohibition. Users can choose to import profiles with unsigned plugins, `replace`-mode instructions, and broad network permissions — as long as the implementation disclosed all of it.
+If a user reviews a profile's full content, reads all the warnings an implementation displays, and then chooses to import a profile that does something harmful, that is a user decision, not a spec vulnerability. The spec's security model is based on informed consent, not prohibition. Users can choose to import profiles with unsigned plugins, `replace`-mode instructions, and broad network permissions, as long as the implementation disclosed all of it.
 
 ---
 
@@ -164,7 +164,7 @@ Do not open a public GitHub issue for security vulnerabilities. Public disclosur
 
 **Response timeline:**
 - **Acknowledgment:** Within 5 business days of receipt
-- **Initial triage:** Within 10 business days — we will assess severity and whether it is a spec-level issue or an implementation issue
+- **Initial triage:** Within 10 business days, we will assess severity and whether it is a spec-level issue or an implementation issue
 - **Fix timeline:** Depends on severity. Critical issues (active exploitation risk) will be prioritized. We will communicate an expected timeline in our triage response.
 - **CVE coordination:** For vulnerabilities that warrant a CVE, we will coordinate assignment through the GitHub Advisory Database. We will notify you before public disclosure.
 

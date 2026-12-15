@@ -1,6 +1,6 @@
 ---
 title: Source Resolution
-description: How source fields resolve to fetchable content — the owner/repo format, version resolution, entry points, and caching.
+description: How source fields resolve to fetchable content, covering the owner/repo format, version resolution, entry points, and caching.
 ---
 
 This document specifies how `source` fields in `harness.yaml` resolve to fetchable content. The `plugins[].source`, `skills[].source`, and `extends[].source` fields reference external harnesses, plugin manifests, and skill directories that an implementation MUST locate, version-match, and retrieve before the harness can be compiled into an effective configuration.
@@ -17,7 +17,7 @@ A `source` value appears in two contexts:
 | Skills | `skills[].source` | A repository, a path within a repository, or a local path containing a `SKILL.md` directory |
 | Inheritance | `extends[].source` | A repository (or local path) containing a `harness.yaml` |
 
-These contexts share the `owner/repo` remote format. Skills and extends additionally support paths within repositories and local filesystem references (`./`, `../`). The resolution algorithm is the same for all contexts, differing only in the entry point expected at the resolved location (`plugin.json`, a `SKILL.md` directory, or `harness.yaml`). MCP server declarations may also carry a `source`, but as a provenance identifier rather than a fetched entry point — see [MCP Declarations](./mcp-declarations#server-provenance-and-integrity).
+These contexts share the `owner/repo` remote format. Skills and extends additionally support paths within repositories and local filesystem references (`./`, `../`). The resolution algorithm is the same for all contexts, differing only in the entry point expected at the resolved location (`plugin.json`, a `SKILL.md` directory, or `harness.yaml`). MCP server declarations may also carry a `source`, but as a provenance identifier rather than a fetched entry point; see [MCP Declarations](./mcp-declarations#server-provenance-and-integrity).
 
 ---
 
@@ -32,7 +32,7 @@ source: my-org/base-harness
 source: harnessprotocol/harness-kit
 ```
 
-For `plugins[].source`, the schema constrains the value to the pattern `^[a-zA-Z0-9_][a-zA-Z0-9_.-]*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$`. This pattern permits exactly two path segments separated by a single `/` — an owner and a repository name. Each segment must start with an alphanumeric character or underscore; subsequent characters may also include dots and hyphens.
+For `plugins[].source`, the schema constrains the value to the pattern `^[a-zA-Z0-9_][a-zA-Z0-9_.-]*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$`. This pattern permits exactly two path segments separated by a single `/`, an owner and a repository name. Each segment must start with an alphanumeric character or underscore; subsequent characters may also include dots and hyphens.
 
 For `extends[].source`, no pattern constraint is enforced at the schema level because extends sources support additional formats described below.
 
@@ -48,7 +48,7 @@ extends:
 
 The first two `/`-separated segments are the owner and repository. All remaining segments form the path within the repository. Implementations MUST resolve the first two segments as `owner/repo` and treat the remainder as a file path relative to the repository root.
 
-This format is NOT valid for `plugins[].source` — the schema pattern rejects it.
+This format is NOT valid for `plugins[].source`; the schema pattern rejects it.
 
 ### Local: `./relative` or `../parent`
 
@@ -62,7 +62,7 @@ extends:
 
 A source that begins with `./` or `../` is a local reference. Implementations MUST resolve the path relative to the directory containing the consuming `harness.yaml` file. Path traversal beyond the filesystem root MUST be rejected.
 
-Local sources have no version constraint — the filesystem state at resolution time IS the version. The `version` field on an `extends[]` entry with a local source SHOULD be omitted. If present, implementations MUST ignore it.
+Local sources have no version constraint: the filesystem state at resolution time IS the version. The `version` field on an `extends[]` entry with a local source SHOULD be omitted. If present, implementations MUST ignore it.
 
 Local sources are NOT valid for `plugins[].source`. The schema pattern `^[a-zA-Z0-9_][a-zA-Z0-9_.-]*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$` requires each segment to start with an alphanumeric character or underscore, rejecting paths that begin with `.` or `-`.
 
@@ -94,7 +94,7 @@ The `version` field on `plugins[]` and `extends[]` entries is a semver range str
 
 ### Tag Format
 
-Implementations SHOULD resolve against git tags matching `v{semver}` — a `v` prefix followed by a valid semantic version string (e.g., `v1.0.0`, `v2.1.0-rc.1`). Tags without the `v` prefix (e.g., `1.0.0`) MAY also be checked as a fallback.
+Implementations SHOULD resolve against git tags matching `v{semver}`: a `v` prefix followed by a valid semantic version string (e.g., `v1.0.0`, `v2.1.0-rc.1`). Tags without the `v` prefix (e.g., `1.0.0`) MAY also be checked as a fallback.
 
 ### Matching Rules
 
@@ -112,7 +112,7 @@ Implementations MUST support at minimum the following range operators:
 | Operator | Meaning | Example |
 |----------|---------|---------|
 | Exact | Matches a single version | `1.2.3` |
-| `^` (caret) | Compatible with version — allows changes that do not modify the left-most non-zero digit | `^1.2.0` matches `>=1.2.0, <2.0.0` |
+| `^` (caret) | Compatible with version: allows changes that do not modify the left-most non-zero digit | `^1.2.0` matches `>=1.2.0, <2.0.0` |
 | `~` (tilde) | Patch-level changes allowed | `~1.2.0` matches `>=1.2.0, <1.3.0` |
 | `>=` | Greater than or equal | `>=0.2.0` |
 
@@ -135,7 +135,7 @@ When the resolution algorithm reaches step 6, the implementation locates the ent
 | `extends[].source` (with path `owner/repo/path/to/file.yaml`) | The file at the specified path within the repository |
 | `extends[].source` (local `./path`) | The file at the resolved local path |
 
-If the expected entry point file does not exist at the resolved location, the implementation MUST fail with a fatal error. There is no fallback — a missing entry point is not recoverable.
+If the expected entry point file does not exist at the resolved location, the implementation MUST fail with a fatal error. There is no fallback: a missing entry point is not recoverable.
 
 ---
 
@@ -181,11 +181,11 @@ Source resolution is a trust-sensitive operation. Fetching and executing content
 
 See [Trust Boundaries](../security/trust-boundaries) for the full trust model. Key points relevant to source resolution:
 
-- **Extends sources:** Implementations MUST warn users when `extends` references a source they have not previously explicitly trusted. Trust-on-first-use (TOFU) is the minimum acceptable model — the first time a source is resolved, the user confirms trust; subsequent resolutions of the same source proceed without prompting unless the source changes.
+- **Extends sources:** Implementations MUST warn users when `extends` references a source they have not previously explicitly trusted. Trust-on-first-use (TOFU) is the minimum acceptable model: the first time a source is resolved, the user confirms trust; subsequent resolutions of the same source proceed without prompting unless the source changes.
 
 - **Plugin integrity:** When a plugin entry includes `integrity.sha256`, implementations MUST verify the fetched `plugin.json` content against the declared hash. A mismatch is a fatal error. See [Integrity](../security/integrity) for the verification algorithm.
 
-- **Local paths:** Local sources (`./`, `../`) bypass the network trust model — the content is already on the user's filesystem. However, local sources still participate in the filesystem trust model: implementations MUST NOT resolve local paths that escape the workspace boundary without explicit user consent.
+- **Local paths:** Local sources (`./`, `../`) bypass the network trust model: the content is already on the user's filesystem. However, local sources still participate in the filesystem trust model: implementations MUST NOT resolve local paths that escape the workspace boundary without explicit user consent.
 
 ### Resolution Provenance
 
@@ -201,4 +201,4 @@ Implementations SHOULD record the resolved ref (commit SHA or tag) for each sour
 - The registry provides additional metadata: audit status, publisher identity, download counts, vulnerability reports.
 - Registry resolution MUST produce the same semver matching results as git-tag resolution for the same source and range.
 
-The registry is additive — it does not replace the git-based resolution described in this document. Implementations that support registry resolution MUST also support direct git resolution as a fallback. The `owner/repo` format remains valid regardless of whether a registry is configured.
+The registry is additive; it does not replace the git-based resolution described in this document. Implementations that support registry resolution MUST also support direct git resolution as a fallback. The `owner/repo` format remains valid regardless of whether a registry is configured.
