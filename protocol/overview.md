@@ -4,7 +4,7 @@
 
 AI coding tools like Claude Code, Grok Build, and GitHub Copilot each have their own proprietary formats for configuring an agent's context: which tools it can use, what MCP servers are connected, what instructions govern its behavior, what environment variables it needs. A developer who crafts a well-tuned configuration for one tool cannot share it, publish it, or carry it to another team without manual translation. There is no portable unit of "how this agent should work."
 
-The Harness Protocol defines that unit. A **harness** is the complete operational context for an AI coding agent: its plugins, skills, MCP server declarations, environment requirements, behavioral instructions, permissions, governance policy, and inheritance chain. The Harness Protocol specifies a vendor-neutral `harness.yaml` format for describing a harness, a validation model for ensuring it is well-formed and safe, and a layered architecture for exchange and discovery. It is to AI coding harnesses what the Model Context Protocol (MCP) is to tool communication: an open specification that implementations can build against, rather than a product any single vendor owns.
+The Harness Protocol defines that unit. A **harness** is the complete operational context for an AI coding agent: its plugins, skills, MCP server declarations, environment requirements, behavioral instructions, permissions, governance policy, and inheritance chain. The Harness Protocol specifies a vendor-neutral `harness.yaml` format for describing a harness, a validation model for ensuring it is well-formed and safe, and a layered architecture for exchange and discovery. It is an open specification that implementations can build against, and no single vendor owns it.
 
 ## Notational Conventions
 
@@ -12,13 +12,13 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 ## Protocol Layers
 
-The Harness Protocol is organized into three layers, each building on the previous. Version 1 delivers the Schema layer. The Exchange layer is accepted for v2 ([HEP-7](../heps/hep-0007-exchange-layer.md), normative spec in [Exchange](./exchange.md)); the Registry layer remains in draft for v2 ([HEP-8](../heps/hep-0008-registry-layer.md), normative draft in [Registry](./registry.md)).
+The Harness Protocol is organized into three layers, each building on the previous. Version 1 delivers the Schema layer. The Exchange layer is accepted for v2 ([HEP-7](../heps/hep-0007-exchange-layer.md), normative spec in [Exchange](./exchange.md)); the Registry layer is in review for v2 ([HEP-8](../heps/hep-0008-registry-layer.md), normative draft in [Registry](./registry.md)).
 
 | Layer | Description | Status |
 |-------|-------------|--------|
 | **Schema** | The `harness.yaml` format: structure, validation rules, security model, inheritance semantics | v1 (current) |
-| **Exchange** | Harness-to-harness sharing: a protocol for publishing, fetching, and composing harnesses between tools and teams ("AirDrop for harnesses") | v2 (accepted: HEP-7) |
-| **Registry** | Hosted discovery at harnessprotocol.io: search, publish, version resolution, integrity verification for the broader ecosystem | v2/v3 (draft: HEP-8) |
+| **Exchange** | Sends a fragment from one person to another as a signed offer, previewed before it is applied | v2 (accepted: HEP-7) |
+| **Registry** | Hosted discovery at harnessprotocol.io: search, publish, version resolution, integrity verification for the broader ecosystem | v2 (in review: HEP-8) |
 
 The layers are intentionally decoupled. A tool can implement Schema-layer validation today without any dependency on exchange or registry infrastructure. Exchange has shipped; tools opt in incrementally. Registry will follow the same pattern once accepted.
 
@@ -34,7 +34,7 @@ Version 1 of the Harness Protocol specifies the **Schema layer**:
 
 ## How It Relates to harness-kit
 
-*Non-normative:* [harness-kit](https://github.com/harnessprotocol/harness-kit) is the **reference implementation** of the Harness Protocol. The relationship mirrors MCP and Claude Desktop: the protocol is the open specification; harness-kit is the first complete implementation that exercises and validates it.
+*Non-normative:* [harness-kit](https://github.com/harnessprotocol/harness-kit) is the **reference implementation** of the Harness Protocol.
 
 harness-kit provides:
 - A parser and validator for `harness.yaml` against the v1 JSON Schema
@@ -66,7 +66,7 @@ The Harness Protocol builds on established standards:
 
 ### Interoperation with the agent standards stack
 
-A harness is the portable description that ties together the standards an engineering team already uses. The Harness Protocol interoperates with, and compiles to, the established formats in the ecosystem:
+A harness is the portable description that ties together the standards an engineering team already uses. The Harness Protocol works with the established formats in the ecosystem:
 
 - **AGENTS.md**: the cross-tool agent-instruction file read natively by most coding tools. The `instructions` section maps to it directly (see [Instructions](./instructions.md)).
 - **Agent Skills (`SKILL.md`)**: the portable skill capability format. The `skills` section declares them directly (see [HEP-4](../heps/hep-0004-skills.md)).
@@ -114,4 +114,4 @@ Conformance does not require use of any specific library, registry, or hosting p
 
 ### Conformance Test Suite
 
-A reference test suite for validating conformance is planned. Track progress in [GitHub Issues](https://github.com/harnessprotocol/harness-protocol/issues).
+There is no conformance test suite yet.

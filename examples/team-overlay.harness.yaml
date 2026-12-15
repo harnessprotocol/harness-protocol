@@ -5,10 +5,10 @@
 # stricter destructive-operation guards.
 #
 # Inheritance chain:
-#   harnessprotocol/profiles/backend-dev (base)
+#   example-org/profiles/backend-dev (base)
 #     └── acme-backend-team (this file)
 #
-# Install with: harness apply team-overlay.harness.yaml
+# Preview with: harness apply team-overlay.harness.yaml (add --yes to write)
 
 $schema: https://harnessprotocol.io/schema/v1/harness.schema.json
 version: "1"
@@ -30,7 +30,7 @@ metadata:
 # This overlay's fields are merged on top; see protocol/inheritance.md.
 # ----------------------------------------------------------------------------
 extends:
-  - source: harnessprotocol/profiles/backend-dev
+  - source: example-org/profiles/backend-dev
     version: ">=1.0.0"
 
 # ----------------------------------------------------------------------------
@@ -185,7 +185,7 @@ policy:
   skills:
     allowed-sources:
       - "acme/*"
-      - "harnessprotocol/skills/*"
+      - "example-org/skills/*"
   # Ceiling on grants: no profile may exceed these tools/hosts.
   permissions:
     tools:

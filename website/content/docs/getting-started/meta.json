@@ -1,4 +1,1 @@
-{
-  "title": "Getting Started",
-  "pages": ["index", "examples"]
-}
+{"title": "Getting Started", "pages": ["index", "quickstart", "examples"]}

@@ -28,7 +28,7 @@ metadata:
 plugins:
   # Traces column-level lineage across dbt models and raw tables.
   - name: data-lineage
-    source: harnessprotocol/harness-kit
+    source: example-org/data-lineage
     version: ">=0.3.0"
 
   # Explains SQL query plans and dbt model DAG dependencies in plain language.

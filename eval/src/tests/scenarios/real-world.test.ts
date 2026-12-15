@@ -49,7 +49,7 @@ describe('Scenario 1: Data engineering workflow', () => {
     }
 
     const registry = new Map<string, HarnessDocument>([
-      ['harnessprotocol/profiles/base', baseProfile],
+      ['example-org/profiles/base', baseProfile],
     ])
 
     const effective = resolveInheritance(parsed, registry)
@@ -97,7 +97,7 @@ describe('Scenario 1: Data engineering workflow', () => {
     }
 
     const registry = new Map<string, HarnessDocument>([
-      ['harnessprotocol/profiles/base', baseProfile],
+      ['example-org/profiles/base', baseProfile],
     ])
 
     const effective = resolveInheritance(parsed, registry)
