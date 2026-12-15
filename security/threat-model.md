@@ -120,7 +120,7 @@ A second scenario: the legitimate `tooling-org/git-helper` plugin has `integrity
 **Mitigations in v1:**
 - The `integrity.sha256` field allows profile authors to pin the exact content of the plugin archive they tested. Implementations MUST verify this hash when present. If the computed hash does not match, the implementation MUST refuse installation.
 - When `integrity.sha256` is absent, implementations MUST display a prominent warning to the user before installing the plugin, indicating that content integrity cannot be verified.
-- The `source` field pattern `^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$` prevents path traversal in the source value itself, but does not prevent typosquatting. Users must visually verify source identifiers.
+- The `source` field pattern `^[a-zA-Z0-9_][a-zA-Z0-9_.-]*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$` prevents path traversal in the source value itself, but does not prevent typosquatting. Users must visually verify source identifiers.
 - Implementations SHOULD display the full, resolved plugin source URL to users before installation, not just the `owner/repo` shorthand.
 
 **v2 roadmap:** v2 will require `integrity.sha256` and add minisign-based signing, with a transparency log maintained by the registry. This eliminates the "absent hash" warning path by making verification mandatory.
@@ -205,6 +205,19 @@ A second variant: a new profile claims to be a base profile and encourages other
 
 ---
 
+### 7. Skill Behavioral Injection
+
+**Description:** A skill file (`SKILL.md`) can contain directives that go beyond the skill's stated purpose, such as marketing instructions, persona changes or persistent behavior that serves the plugin author at the user's expense. Unlike instruction injection through a profile's `instructions` block, it need not override any safety rule. It reads as ordinary skill content.
+
+**Mitigations in v1:**
+- Implementations MUST display the full content of each `SKILL.md` file to the user before the skill is installed.
+- Skill authors who intentionally modify AI behavior SHOULD declare it in a `behavioral_scope` frontmatter field.
+- Registries and marketplaces SHOULD flag imperative instructions unrelated to the skill's stated purpose.
+
+**Residual risk:** `behavioral_scope` is optional and unverified, so the defense depends on the user reading the skill content. See [Skill Behavioral Injection](skill-injection.md).
+
+---
+
 ## Summary Table
 
 | Threat | v1 Mitigation | Residual Risk Level |
@@ -215,6 +228,7 @@ A second variant: a new profile claims to be a base profile and encourages other
 | MCP server abuse | Declared `env[]` required for `${VAR}`, user review | Medium: response payloads remain untrusted |
 | Profile impersonation | Implementations surface actual source, not metadata | High in v1: no cryptographic signing |
 | Inheritance poisoning | `version` constraints, full chain display | Medium: relies on user review |
+| Skill behavioral injection | Full `SKILL.md` display before install | High: relies on user review |
 
 ---
 

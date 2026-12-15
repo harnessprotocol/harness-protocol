@@ -208,6 +208,19 @@ A second variant: a new profile claims to be a base profile and encourages other
 
 ---
 
+### 7. Skill Behavioral Injection
+
+**Description:** A skill file (`SKILL.md`) can contain directives that go beyond the skill's stated purpose, such as marketing instructions, persona changes or persistent behavior that serves the plugin author at the user's expense. Unlike instruction injection through a profile's `instructions` block, it need not override any safety rule. It reads as ordinary skill content.
+
+**Mitigations in v1:**
+- Implementations MUST display the full content of each `SKILL.md` file to the user before the skill is installed.
+- Skill authors who intentionally modify AI behavior SHOULD declare it in a `behavioral_scope` frontmatter field.
+- Registries and marketplaces SHOULD flag imperative instructions unrelated to the skill's stated purpose.
+
+**Residual risk:** `behavioral_scope` is optional and unverified, so the defense depends on the user reading the skill content. See [Skill Behavioral Injection](/docs/security/skill-injection).
+
+---
+
 ## Summary Table
 
 | Threat | v1 Mitigation | Residual Risk Level |
@@ -218,6 +231,7 @@ A second variant: a new profile claims to be a base profile and encourages other
 | MCP server abuse | Declared `env[]` required for `${VAR}`, user review | Medium: response payloads remain untrusted |
 | Profile impersonation | Implementations surface actual source, not metadata | High in v1: no cryptographic signing |
 | Inheritance poisoning | `version` constraints, full chain display | Medium: relies on user review |
+| Skill behavioral injection | Full `SKILL.md` display before install | High: relies on user review |
 
 ---
 
