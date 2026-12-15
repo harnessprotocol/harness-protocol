@@ -2,9 +2,9 @@ name: Eval Suite
 
 on:
   push:
-    paths: [schema/**, protocol/**, examples/**, eval/**]
+    paths: [schema/**, protocol/**, examples/**, eval/**, conformance/**]
   pull_request:
-    paths: [schema/**, protocol/**, examples/**, eval/**]
+    paths: [schema/**, protocol/**, examples/**, eval/**, conformance/**]
   workflow_call:
 
 permissions:
