@@ -15,6 +15,9 @@ metadata:
   name: my-project
   description: Shared agent setup for this repository.
 
+instructions:
+  operational: Run the project tests before proposing changes.
+
 mcp-servers:
   filesystem:
     transport: stdio
@@ -26,7 +29,7 @@ permissions:
     deny: ["mcp__*__delete_*"]
 ```
 
-It declares one MCP server and denies MCP tools whose names start with `delete_`.
+The instruction transfers to both Claude Code and Codex. The project MCP server and deny rule need a target that supports those settings.
 
 ## 2. Validate it
 
@@ -53,14 +56,22 @@ The `$schema` line also gives you completion and inline errors in editors that r
 Preview the native config files harness-kit would write. Nothing changes on disk:
 
 ```bash
-npx @harnessprotocol/cli apply harness.yaml
+npx @harnessprotocol/cli apply harness.yaml --target claude-code
 ```
 
-The preview lists each file and warns when a tool cannot enforce a permission. Read it, then write the files:
+Substitute your tool for `claude-code` in both commands. For example, `--target codex` writes the instruction to `AGENTS.md`. Configure the server and permissions manually for that target. Omitting the target selects all tools. Review the preview before writing.
 
 ```bash
-npx @harnessprotocol/cli apply harness.yaml --yes
+npx @harnessprotocol/cli apply harness.yaml --target claude-code --yes
 ```
+
+### Verify and undo
+
+Run `npx @harnessprotocol/cli check harness.yaml --target claude-code` to check managed entries. Preview a rollback with `npx @harnessprotocol/cli rollback`. Add `--yes` to restore the previous files.
+
+### Document versions
+
+Portable documents use `version: "1"`. Harness Kit can also capture a Kit-specific profile with `scope` and `vendor` fields. Its [editor schema](https://harnessprotocol.io/schema/v2/harness.schema.json) covers Kit versions 2 and 2.1. Exchange and Registry have separate version numbers.
 
 ## Next
 

@@ -20,6 +20,9 @@ metadata:
   name: my-project
   description: Shared agent setup for this repository.
 
+instructions:
+  operational: Run the project tests before proposing changes.
+
 mcp-servers:
   filesystem:
     transport: stdio
@@ -37,10 +40,10 @@ Validate it, using the reference implementation (Node.js 24 or later):
 npx @harnessprotocol/cli validate harness.yaml
 ```
 
-Preview the native config files it would write for your tools. Nothing changes on disk:
+Preview the Claude Code files. Substitute your tool in the command if needed. Nothing changes on disk:
 
 ```bash
-npx @harnessprotocol/cli apply harness.yaml
+npx @harnessprotocol/cli apply harness.yaml --target claude-code
 ```
 
 Add `--yes` to write them. The preview warns when a tool cannot enforce a permission.
@@ -55,7 +58,7 @@ pip install check-jsonschema
 check-jsonschema --schemafile https://harnessprotocol.io/schema/v1/harness.schema.json harness.yaml
 ```
 
-Write `version: "1"` in every `harness.yaml`. Spec releases (v1.1.0) and layer milestones (v2) do not change it.
+Write `version: "1"` for portable Protocol documents. Harness Kit also reads an extended Kit format with scope and vendor fields. Spec releases (v1.1.0) and layer milestones (v2) do not change it.
 
 ## Layers
 
@@ -86,7 +89,7 @@ Every document is in [`protocol/`](protocol/) and [`security/`](security/), and 
 
 ## Conformance
 
-harness-kit is the reference implementation. You do not need it to conform: any tool that validates and applies `harness.yaml` as the specification describes is conformant. There is no conformance test suite yet.
+harness-kit is the reference implementation. You do not need it to conform: any tool that validates and applies `harness.yaml` as the specification describes is conformant. The [v1 validation fixtures](https://github.com/harnessprotocol/harness-protocol/tree/main/conformance/v1) cover schema and cross-field checks. Application and exchange behavior require separate testing.
 
 ## Contributing
 
