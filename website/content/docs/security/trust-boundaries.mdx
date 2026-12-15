@@ -3,20 +3,20 @@ title: Trust Boundaries
 description: Trust boundaries between spec, implementations, profiles, and remote content.
 ---
 
-**Status:** Draft
+**Status:** Stable
 **Version:** Harness Protocol v1
 
 ---
 
 ## Overview
 
-Trust in the Harness Protocol is not binary. The system involves multiple actors — the spec itself, conforming implementations, user-authored profiles, and remote content fetched at runtime — each operating at a different trust level. This document defines those levels precisely, describes where trust boundaries exist, and specifies how implementations must enforce them.
+Trust in the Harness Protocol is not binary. The system involves multiple actors (the spec itself, conforming implementations, user-authored profiles, and remote content fetched at runtime), each operating at a different trust level. This document defines those levels precisely, describes where trust boundaries exist, and specifies how implementations must enforce them.
 
 ---
 
 ## The Four Trust Tiers
 
-### Tier 1: Spec + JSON Schema — Fully Trusted
+### Tier 1: Spec + JSON Schema: Fully Trusted
 
 The Harness Protocol specification and its normative JSON Schema define the rules of the system. They are the authority on what a valid profile looks like, what behaviors are required of implementations, and what security invariants must hold.
 
@@ -26,9 +26,9 @@ The schema is the enforcement surface for several security properties:
 - It constrains MCP transport to defined values (`stdio`, `http`, `sse`, `ws`)
 - It marks network-transport MCP servers as "untrusted remote content" in normative description text
 
-The spec does not execute anything. It cannot be "attacked" directly — only bypassed by non-conforming implementations or by spec design flaws. Spec vulnerabilities (schema constraints that can be bypassed, underspecified security behaviors) should be reported to the spec maintainers. See [SECURITY.md](https://github.com/harnessprotocol/harness-protocol/blob/main/SECURITY.md).
+The spec does not execute anything. It cannot be "attacked" directly, only bypassed by non-conforming implementations or by spec design flaws. Spec vulnerabilities (schema constraints that can be bypassed, underspecified security behaviors) should be reported to the spec maintainers. See [SECURITY.md](https://github.com/harnessprotocol/harness-protocol/blob/main/SECURITY.md).
 
-### Tier 2: Implementation — Trusted, Verified
+### Tier 2: Implementation: Trusted, Verified
 
 A conforming implementation (e.g., harness-kit) executes the rules defined by the spec. It is trusted to:
 - Validate profiles against the JSON Schema before processing them
@@ -37,13 +37,13 @@ A conforming implementation (e.g., harness-kit) executes the rules defined by th
 - Inject the meta-instruction for profile instruction provenance
 - Reject profiles with `${VAR}` references that lack corresponding `env[]` declarations
 
-An implementation is "trusted, verified" in the sense that users are choosing to run it and have implicitly granted it the ability to act on their behalf. Implementation bugs are real security concerns, but they are implementation concerns — not spec concerns. Vulnerabilities in a specific implementation should be reported to that implementation's maintainers.
+An implementation is "trusted, verified" in the sense that users are choosing to run it and have implicitly granted it the ability to act on their behalf. Implementation bugs are real security concerns, but they are implementation concerns, not spec concerns. Vulnerabilities in a specific implementation should be reported to that implementation's maintainers.
 
 Implementations are NOT trusted to make security decisions on behalf of the user without disclosure. An implementation that silently applies a `replace`-mode profile, or silently installs an unverified plugin, is failing its security obligations regardless of whether the profile itself is malicious.
 
-### Tier 3: Profile Files — Semi-Trusted
+### Tier 3: Profile Files: Semi-Trusted
 
-A `harness.yaml` profile file is schema-validated before processing. This means its *structure* is verified: required fields are present, forbidden combinations are rejected, field types are correct. What the schema cannot verify is the *content* — the meaning and intent of the instructions text, the nature of the MCP server at a given URL, the actual behavior of a declared plugin, or whether the `metadata.author` identity is authentic.
+A `harness.yaml` profile file is schema-validated before processing. This means its *structure* is verified: required fields are present, forbidden combinations are rejected, field types are correct. What the schema cannot verify is the *content*: the meaning and intent of the instructions text, the nature of the MCP server at a given URL, the actual behavior of a declared plugin, or whether the `metadata.author` identity is authentic.
 
 "Semi-trusted" means:
 - The format is verified (schema validation passes)
@@ -53,7 +53,7 @@ A `harness.yaml` profile file is schema-validated before processing. This means 
 
 Profiles written by the user themselves for their own use can be treated as trusted by the user. Profiles sourced from external repositories, URLs, or exchanges should be treated as untrusted until reviewed.
 
-### Tier 4: Remote Content — Untrusted
+### Tier 4: Remote Content: Untrusted
 
 Anything fetched from a network endpoint at runtime is untrusted:
 
@@ -157,7 +157,7 @@ For each occurrence, the implementation must verify that a matching `env[].name`
 - Reject URLs that resolve to RFC 1918 private address ranges (10.x, 172.16-31.x, 192.168.x) unless explicitly configured to permit internal network access. This prevents SSRF via MCP server configurations pointing at internal services.
 - Reject URLs with non-standard ports associated with internal services (e.g., ports used by local development servers) unless the user has explicitly allowed them.
 
-**URL validation is not optional.** An implementation that connects to arbitrary URLs without validation enables SSRF attacks. The harness, by design, passes tool call context to MCP servers — this context may include file contents, code snippets, and other sensitive project data. Connecting to an attacker-controlled server sends that data to the attacker.
+**URL validation is not optional.** An implementation that connects to arbitrary URLs without validation enables SSRF attacks. The harness, by design, passes tool call context to MCP servers; this context may include file contents, code snippets, and other sensitive project data. Connecting to an attacker-controlled server sends that data to the attacker.
 
 ### Boundary 4: Plugin Archives
 
@@ -184,7 +184,7 @@ The `integrity.sha256` field is the trust anchor for plugin content. When presen
 
 ---
 
-## "Semi-Trusted" — What It Actually Means for Profiles
+## "Semi-Trusted": What It Actually Means for Profiles
 
 "Semi-trusted" is not a fuzzy middle ground. It means specifically:
 
@@ -194,6 +194,6 @@ The `integrity.sha256` field is the trust anchor for plugin content. When presen
 
 3. **All effects require user review before application.** A semi-trusted input does not get applied automatically. It is presented to the user in full, the user reviews it, and the user explicitly confirms. Implementations that apply profiles without user review are treating them as fully trusted, which is incorrect.
 
-4. **The profile is not the attacker's final step.** Semi-trusted means the profile cannot harm the user on its own — it requires the implementation to process it and the user to confirm it. The profile is an attack vector, not the attack itself. The security model succeeds if the implementation faithfully represents the profile's effects and the user makes an informed decision.
+4. **The profile is not the attacker's final step.** Semi-trusted means the profile cannot harm the user on its own; it requires the implementation to process it and the user to confirm it. The profile is an attack vector, not the attack itself. The security model succeeds if the implementation faithfully represents the profile's effects and the user makes an informed decision.
 
 5. **Profiles from unknown sources are closer to untrusted.** The "semi-trusted" label assumes the user has some reason to believe the profile is from who it claims to be. A profile fetched from an unknown URL with unverified author metadata should be treated with the same skepticism as any arbitrary remote file.

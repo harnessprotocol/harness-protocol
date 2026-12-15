@@ -9,9 +9,9 @@
 
 14 of 15 surveyed AI coding tools support session persistence (resume, checkpoints, or named sessions). 13 of 15 have some form of memory or knowledge persistence across sessions. The Harness Protocol v1 has no way to express session or memory preferences.
 
-The `session` and `memory` sections let a harness profile declare how sessions should be managed and where knowledge should persist — enabling portable session behavior across tools.
+The `session` and `memory` sections let a harness profile declare how sessions should be managed and where knowledge should persist, enabling portable session behavior across tools.
 
-**Ecosystem note (June 2026).** Session and memory state has become a significant portability problem: long-running sessions and cross-session memory are now standard, but state and memory formats are tool-specific and proprietary, making them one of the harder lock-in surfaces to escape. A portable `session`/`memory` section cannot standardize the *storage* format, but it can declare the portable *intent* — persistence policy, memory scope and location, retention — so a team can express "where knowledge persists" once. This sketch remains pre-HEP; the design should stay declarative and avoid encoding any single tool's session-store layout.
+**Ecosystem note (June 2026).** Session and memory state has become a significant portability problem: long-running sessions and cross-session memory are now standard, but state and memory formats are tool-specific and proprietary, making them one of the harder lock-in surfaces to escape. A portable `session`/`memory` section cannot standardize the *storage* format, but it can declare the portable *intent* (persistence policy, memory scope and location, retention) so a team can express "where knowledge persists" once. This sketch remains pre-HEP; the design should stay declarative and avoid encoding any single tool's session-store layout.
 
 ---
 
@@ -25,7 +25,7 @@ Both `session:` and `memory:` top-level keys are **reserved** in the v1 schema.
 
 ### Design Principles
 
-Session management is highly implementation-specific. The spec does not prescribe *how* a tool implements sessions — only what behavior the harness author expects. Tools that cannot honor a session preference emit a warning and fall back to their default behavior.
+Session management is highly implementation-specific. The spec does not prescribe *how* a tool implements sessions, only what behavior the harness author expects. Tools that cannot honor a session preference emit a warning and fall back to their default behavior.
 
 ### Planned Schema
 

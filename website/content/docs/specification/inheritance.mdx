@@ -17,7 +17,7 @@ extends:
     version: "^1.0.0"
 ```
 
-The child harness is the document containing the `extends` field. The parents are the harnesses referenced in that array. A parent may itself have its own `extends` — the chain is resolved recursively before merging.
+The child harness is the document containing the `extends` field. The parents are the harnesses referenced in that array. A parent may itself have its own `extends`; the chain is resolved recursively before merging.
 
 ---
 
@@ -66,7 +66,7 @@ Different sections of `harness.yaml` follow different merge semantics when inher
 
 **Merge behavior: union by `name`; child/later wins on conflict.**
 
-All plugins from all parents are included in the effective plugin set. If two harnesses declare a plugin with the same `name`, the child's (or later parent's) declaration is used entirely — including its `version`, `config`, and `integrity` fields. There is no field-level merge within a single plugin entry.
+All plugins from all parents are included in the effective plugin set. If two harnesses declare a plugin with the same `name`, the child's (or later parent's) declaration is used entirely, including its `version`, `config`, and `integrity` fields. There is no field-level merge within a single plugin entry.
 
 ```
 parent: data-lineage@>=0.2.0, sql-formatter@^1.0.0
@@ -92,7 +92,7 @@ effective: house-style (from parent); pdf-forms is suppressed by the child
 
 **Merge behavior: union by server name; child/later wins on conflict.**
 
-All MCP server entries from all parents are included. If two harnesses declare a server with the same name, the child's (or later parent's) full server declaration is used. There is no field-level merge within a single server declaration — the entire object (transport, command, args, env, url, headers) is replaced, not patched.
+All MCP server entries from all parents are included. If two harnesses declare a server with the same name, the child's (or later parent's) full server declaration is used. There is no field-level merge within a single server declaration: the entire object (transport, command, args, env, url, headers) is replaced, not patched.
 
 ```
 parent declares: postgres (uvx, basic connection string)
@@ -124,7 +124,7 @@ Summary:
 
 **Merge behavior: intersection (most restrictive wins).**
 
-A tool is in the effective allow list only if **every ancestor that defines a `permissions.tools.allow` list** includes that tool (directly or via a pattern match). If any ancestor's allow list omits a tool, that tool is not allowed in the effective set — regardless of what the child declares.
+A tool is in the effective allow list only if **every ancestor that defines a `permissions.tools.allow` list** includes that tool (directly or via a pattern match). If any ancestor's allow list omits a tool, that tool is not allowed in the effective set, regardless of what the child declares.
 
 This rule prevents inheritance escalation: a child cannot grant itself permissions that a parent did not provide. A child can only further restrict the tool set, not expand it.
 
@@ -135,7 +135,7 @@ child allows:  Read, Glob, Grep, Write
 effective allow: Read, Glob, Grep, Write (intersection — child cannot grant Bash back)
 ```
 
-If a parent declares no `permissions.tools.allow` list (the field is absent), it imposes no restriction — only parents that actively define an allow list participate in the intersection. If a parent declares `permissions.tools.allow` and a child does not, the child inherits the parent's full allow list unchanged. The intersection rule only applies when both parent and child declare an allow list.
+If a parent declares no `permissions.tools.allow` list (the field is absent), it imposes no restriction; only parents that actively define an allow list participate in the intersection. If a parent declares `permissions.tools.allow` and a child does not, the child inherits the parent's full allow list unchanged. The intersection rule only applies when both parent and child declare an allow list.
 
 ### `permissions.tools.deny`
 
@@ -164,7 +164,7 @@ If any ancestor requires confirmation for a tool, confirmation is required in th
 
 Path lists are additive across the inheritance chain. A child can add writable or readonly path patterns but cannot remove paths that a parent has declared. The effective path set is the union of all ancestors' path lists.
 
-To remove a path restriction that a parent imposed, use the team overlay syntax — an explicit `add`/`remove`/`override` operation that makes the intent unambiguous. Team overlay semantics are a v2 Exchange layer feature; in v1, path lists are strictly additive.
+To remove a path restriction that a parent imposed, use the team overlay syntax: an explicit `add`/`remove`/`override` operation that makes the intent unambiguous. Team overlay semantics are a v2 Exchange layer feature; in v1, path lists are strictly additive.
 
 ### `permissions.network.allowed-hosts`
 
@@ -174,22 +174,22 @@ The effective `allowed-hosts` is the union of all ancestors' lists. A child can 
 
 ### `policy`
 
-**Merge behavior: accumulation as a ceiling — constraints only ever tighten.**
+**Merge behavior: accumulation as a ceiling; constraints only ever tighten.**
 
 `policy` is the one section that does not follow child-wins or simple union/intersection. It is a *managed layer*: a constraint that downstream profiles may narrow but never widen. The effective policy is computed by accumulating every `policy` section in the resolution set so that the result is at least as strict as each contributor:
 
 | Policy field | Accumulation rule |
 |--------------|-------------------|
-| `*.allowed-sources`, `permissions.tools.allow`, `permissions.network.allowed-hosts` | **Intersection** — a value must satisfy every layer that declares that allowlist/ceiling. |
-| `*.denied-sources`, `permissions.tools.deny` | **Union** — any layer's denial applies. |
+| `*.allowed-sources`, `permissions.tools.allow`, `permissions.network.allowed-hosts` | **Intersection**: a value must satisfy every layer that declares that allowlist/ceiling. |
+| `*.denied-sources`, `permissions.tools.deny` | **Union**: any layer's denial applies. |
 | `plugins.allowed-marketplaces` | **Intersection.** |
-| `require-integrity` | **Monotonic OR** — `true` if any layer sets it `true`. |
+| `require-integrity` | **Monotonic OR**: `true` if any layer sets it `true`. |
 
 This inverts the normal child-override relationship on purpose: a child cannot relax a policy a parent established. If `policy` merged child-wins like other sections, a child could re-declare a laxer policy and escape the ceiling, which would make the managed layer unenforceable.
 
-**Only declared lists participate.** A layer that does not declare a given allowlist or ceiling imposes no restriction from that layer — exactly as with `permissions.tools.allow`. A child that omits `policy.mcp-servers.allowed-sources` inherits the parent's allowlist unchanged; it does not reset it to "allow everything." The intersection is taken only across layers that actually declare the list. A consequence worth noting: because allowlists intersect, two layers with disjoint allowlists (parent `["acme/*"]`, child `["other/*"]`) leave nothing permitted. This is intentional — a child cannot add an allowance the parent did not grant — but it means a child should *narrow within* the parent's set, not introduce unrelated patterns.
+**Only declared lists participate.** A layer that does not declare a given allowlist or ceiling imposes no restriction from that layer, exactly as with `permissions.tools.allow`. A child that omits `policy.mcp-servers.allowed-sources` inherits the parent's allowlist unchanged; it does not reset it to "allow everything." The intersection is taken only across layers that actually declare the list. A consequence worth noting: because allowlists intersect, two layers with disjoint allowlists (parent `["acme/*"]`, child `["other/*"]`) leave nothing permitted. This is intentional (a child cannot add an allowance the parent did not grant) but it means a child should *narrow within* the parent's set, not introduce unrelated patterns.
 
-The accumulated policy is then enforced against the merged effective configuration during [Application Step 5: Enforce Policy](./application#step-5-enforce-policy). A violation is a fatal error; the harness is not applied. A resolution set with no `policy` section imposes no constraints — the behavior before this section existed.
+The accumulated policy is then enforced against the merged effective configuration during [Application Step 5: Enforce Policy](./application#step-5-enforce-policy). A violation is a fatal error; the harness is not applied. A resolution set with no `policy` section imposes no constraints: the behavior before this section existed.
 
 Because constraints only tighten, a managed root profile (one that declares a `policy` and is extended by team and individual profiles) remains authoritative no matter how deep or wide the `extends` graph beneath it is. This is how the protocol expresses the managed → project → personal precedence that team deployments rely on.
 
@@ -222,7 +222,7 @@ The child's `kind` is used. Parent `kind` values are not inherited.
 | `permissions.paths.writable` | Union (additive) |
 | `permissions.paths.readonly` | Union (additive) |
 | `permissions.network.allowed-hosts` | Union (additive) |
-| `policy` | Accumulation as a ceiling — allowlists/ceilings intersect, denylists union, `require-integrity` monotonic; child can only tighten |
+| `policy` | Accumulation as a ceiling: allowlists/ceilings intersect, denylists union, `require-integrity` monotonic; child can only tighten |
 | `metadata` | Child's metadata; parent not inherited |
 | `kind` | Child's kind |
 
@@ -230,7 +230,7 @@ The child's `kind` is used. Parent `kind` values are not inherited.
 
 ## Team Overlays (v2 Preview)
 
-*Non-normative:* When a child profile extends a team base profile, there are scenarios where the child legitimately needs to undo or adjust something the base profile declared — for example, a developer-mode profile that re-enables `Bash` that the org base profile put behind `ask`, or a specialized service profile that uses a different database host.
+*Non-normative:* When a child profile extends a team base profile, there are scenarios where the child legitimately needs to undo or adjust something the base profile declared, for example, a developer-mode profile that re-enables `Bash` that the org base profile put behind `ask`, or a specialized service profile that uses a different database host.
 
 In v1, the inheritance rules are strictly additive or most-restrictive. Removing a path restriction, unlocking a tool from the ask list, or overriding a specific env entry requires the child to re-declare the entire section.
 
@@ -242,7 +242,7 @@ The **v2 Exchange layer** will formalize team overlay semantics with explicit `a
 
 Extending a harness means trusting it to contribute plugins, MCP server configurations, environment requirements, instructions, and permissions to your session. Each harness in the inheritance chain is effectively given partial control over your agent's behavior.
 
-**Implementations MUST warn users when `extends` references a source they have not previously explicitly trusted.** "Explicitly trusted" means the user confirmed the source during a prior import — not just that the harness validates. A valid harness from an untrusted source is still an untrusted harness.
+**Implementations MUST warn users when `extends` references a source they have not previously explicitly trusted.** "Explicitly trusted" means the user confirmed the source during a prior import, not just that the harness validates. A valid harness from an untrusted source is still an untrusted harness.
 
 For harnesses imported from the v2 Registry, registry metadata (audit status, publisher identity, download counts) provides additional signal. In v1, without a registry, implementations SHOULD surface the full `source: owner/repo` path and ask the user to confirm before resolving.
 
@@ -275,7 +275,7 @@ Error: circular extends chain detected.
 Cycle: my-harness → base-harness → my-harness
 ```
 
-Detection algorithm: as each parent is resolved, add it to a visited set. If the current harness's source appears in the visited set before resolution is complete, a cycle is present. Fail immediately — do not attempt partial resolution.
+Detection algorithm: as each parent is resolved, add it to a visited set. If the current harness's source appears in the visited set before resolution is complete, a cycle is present. Fail immediately. Do not attempt partial resolution.
 
 ---
 
@@ -396,9 +396,9 @@ env:
 | `plugins` | `code-review` (org), `data-lineage` (team) |
 | `mcp-servers` | `postgres` (team), `local-search` (personal) |
 | `env` | `DB_CONNECTION_STRING` (team), `LOCAL_NOTES_PATH` (personal) |
-| `permissions.tools.allow` | `Read, Glob, Grep, Write, Edit` (org — personal profile adds nothing; intersection of org set and no additional child list = org set) |
-| `permissions.tools.deny` | `mcp__*__drop_*`, `mcp__*__delete_*` (org — unioned, propagates) |
-| `permissions.tools.ask` | `Bash` (org — unioned, propagates) |
-| `permissions.paths.writable` | `sql/`, `migrations/`, `dbt/` (team — unioned) |
-| `permissions.paths.readonly` | `config/` (team — unioned) |
+| `permissions.tools.allow` | `Read, Glob, Grep, Write, Edit` (org: personal profile adds nothing; intersection of org set and no additional child list = org set) |
+| `permissions.tools.deny` | `mcp__*__drop_*`, `mcp__*__delete_*` (org: unioned, propagates) |
+| `permissions.tools.ask` | `Bash` (org: unioned, propagates) |
+| `permissions.paths.writable` | `sql/`, `migrations/`, `dbt/` (team: unioned) |
+| `permissions.paths.readonly` | `config/` (team: unioned) |
 | `instructions.operational` | org base standards + team's (merged) + local-ops.md (merged) |

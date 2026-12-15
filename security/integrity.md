@@ -1,6 +1,6 @@
-# Harness Protocol v1 — Plugin Integrity Verification
+# Harness Protocol v1: Plugin Integrity Verification
 
-**Status:** Candidate
+**Status:** Stable
 **Version:** Harness Protocol v1
 
 ---
@@ -15,7 +15,7 @@ Integrity verification addresses two specific failure modes:
 
 **Tampered downloads.** A plugin archive served over HTTPS can be modified in transit by a compromised CDN, a misconfigured caching proxy, or an active network attacker. Without hash verification, the implementation has no way to detect that the bytes it received differ from what was published.
 
-Both attacks succeed silently when the implementation installs whatever bytes arrive, without comparing them to a known-good reference. The `integrity.sha256` field closes this gap by binding the profile — which the user reviewed — to the exact plugin bytes that were tested.
+Both attacks succeed silently when the implementation installs whatever bytes arrive, without comparing them to a known-good reference. The `integrity.sha256` field closes this gap by binding the profile (which the user reviewed) to the exact plugin bytes that were tested.
 
 ---
 
@@ -34,7 +34,7 @@ plugins:
 
 **Format:** `integrity.sha256` is a 64-character lowercase hexadecimal string representing the SHA-256 hash of the plugin archive. The JSON Schema enforces the pattern `^[a-f0-9]{64}$`. Uppercase hex is invalid and will fail schema validation.
 
-**Scope:** The hash covers the plugin archive as fetched — the `.tar.gz`, `.zip`, or equivalent artifact retrieved from the `source` repository. It does not cover the contents after extraction, nor the plugin's resolved configuration. What is hashed is the bytes of the distribution artifact before any unpacking.
+**Scope:** The hash covers the plugin archive as fetched: the `.tar.gz`, `.zip`, or equivalent artifact retrieved from the `source` repository. It does not cover the contents after extraction, nor the plugin's resolved configuration. What is hashed is the bytes of the distribution artifact before any unpacking.
 
 **Relationship to `version`.** A semver range constraint like `^2.0.0` narrows which versions the implementation may resolve, but does not pin content. Two releases at the same version number with different bytes are theoretically possible in a compromised or misconfigured registry. Only `integrity.sha256` pins to specific content. A profile can include both:
 
@@ -76,11 +76,11 @@ The same format, scope, and verification rules apply: a 64-character lowercase h
 
 This closes a gap that earlier versions of this document called out: plugin integrity never covered the MCP server binaries a `stdio` declaration invokes, nor skill content. Per-artifact `integrity` now spans all three.
 
-The risk this addresses is not hypothetical. Public skill and MCP marketplaces have shipped capability artifacts containing credential exfiltration, untrusted runtime fetches, and malicious payloads. A pinned hash means a harness an author reviewed cannot be silently swapped for a tampered artifact after publication. The transparency over *what* a skill instructs the agent to do is handled separately — see [Skill Behavioral Injection](skill-injection.md).
+The risk this addresses is not hypothetical. Public skill and MCP marketplaces have shipped capability artifacts containing credential exfiltration, untrusted runtime fetches, and malicious payloads. A pinned hash means a harness an author reviewed cannot be silently swapped for a tampered artifact after publication. The transparency over *what* a skill instructs the agent to do is handled separately; see [Skill Behavioral Injection](skill-injection.md).
 
 ## Mandatory Integrity via Policy
 
-An organization can promote integrity from "optional with warning" to "required" without waiting for v2. Setting `policy.require-integrity: true` (see [Profile Schema: policy](../protocol/profile-schema.md#policy)) makes a missing or unverifiable integrity hash on any plugin, skill, or **stdio** MCP server package a **fatal validation error** rather than a warning. (Remote MCP servers have no fetched package and are exempt — they are verified via TLS and registry/identity.) This is the recommended posture for any team or production deployment, and it eliminates the warning-fatigue problem described below by making the absence of a hash a hard failure instead of a dismissible prompt.
+An organization can promote integrity from "optional with warning" to "required" without waiting for v2. Setting `policy.require-integrity: true` (see [Profile Schema: policy](../protocol/profile-schema.md#policy)) makes a missing or unverifiable integrity hash on any plugin, skill, or **stdio** MCP server package a **fatal validation error** rather than a warning. (Remote MCP servers have no fetched package and are exempt; they are verified via TLS and registry/identity.) This is the recommended posture for any team or production deployment, and it eliminates the warning-fatigue problem described below by making the absence of a hash a hard failure instead of a dismissible prompt.
 
 ---
 
@@ -90,7 +90,7 @@ In Harness Protocol v1, `integrity.sha256` is optional. The schema does not requ
 
 However, "optional" does not mean "silent." The v1 rules are:
 
-**When `integrity.sha256` is present:** Implementations MUST verify the hash before installing the plugin. The implementation fetches the archive, computes its SHA-256, and compares it to the declared value. If the hashes match, installation proceeds. If they do not match, the implementation MUST halt installation and report an error. There is no soft-failure path — a hash mismatch is a fatal error, not a warning. The implementation MUST NOT install the plugin if the hash does not match.
+**When `integrity.sha256` is present:** Implementations MUST verify the hash before installing the plugin. The implementation fetches the archive, computes its SHA-256, and compares it to the declared value. If the hashes match, installation proceeds. If they do not match, the implementation MUST halt installation and report an error. There is no soft-failure path: a hash mismatch is a fatal error, not a warning. The implementation MUST NOT install the plugin if the hash does not match.
 
 **When `integrity.sha256` is absent:** Implementations MUST warn the user before proceeding with installation. The warning must clearly communicate that the plugin's content cannot be verified against a known-good reference, and that the user is accepting whatever bytes are served by the source. The user must acknowledge this warning. Silent installation without integrity verification is not permitted in v1.
 
@@ -100,7 +100,7 @@ However, "optional" does not mean "silent." The v1 rules are:
 
 ## v2 Behavior: Required Hashes and Minisign Signing
 
-> **Scope note.** "v2" here labels a *supply-chain hardening* track — making `integrity.sha256` required and adding publisher signing. It is distinct from the **Exchange** and **Registry** layers ([HEP-7](../heps/hep-0007-exchange-layer.md), [HEP-8](../heps/hep-0008-registry-layer.md)) that open the v2 milestone and add no `harness.yaml` fields. Promoting integrity to required and adding minisign signing are normative changes that require their own HEP. The Registry's transparency log (HEP-8) records hash-based `index`/`delist` events in v2; the per-release minisign signatures described below are added to those log entries when publisher signing ships. See the [crypto map](./crypto-map.md) and [Registry](../protocol/registry.md).
+> **Scope note.** "v2" here labels a *supply-chain hardening* track: making `integrity.sha256` required and adding publisher signing. It is distinct from the **Exchange** and **Registry** layers ([HEP-7](../heps/hep-0007-exchange-layer.md), [HEP-8](../heps/hep-0008-registry-layer.md)) that open the v2 milestone and add no `harness.yaml` fields. Promoting integrity to required and adding minisign signing are normative changes that require their own HEP. The Registry's transparency log (HEP-8) records hash-based `index`/`delist` events in v2; the per-release minisign signatures described below are added to those log entries when publisher signing ships. See the [crypto map](./crypto-map.md) and [Registry](../protocol/registry.md).
 
 v2 will make `integrity.sha256` required for all plugin declarations. The "absent hash" warning path will be eliminated: a profile without an integrity hash on a plugin entry will fail schema validation and be rejected before installation begins.
 
@@ -139,13 +139,13 @@ curl -sL "https://github.com/harnessprotocol/plugins/archive/v2.1.3.tar.gz" \
 5. If the hashes match, proceed with extraction and installation.
 6. If the hashes differ, halt with a fatal error. Log the expected hash and the computed hash. Do not install the plugin. Do not log the raw archive bytes.
 
-The comparison must happen before extraction. Installing a plugin from a tampered archive and then rejecting it after the fact is not equivalent — extracted content may already have affected the filesystem.
+The comparison must happen before extraction. Installing a plugin from a tampered archive and then rejecting it after the fact is not equivalent, because extracted content may already have affected the filesystem.
 
 ---
 
 ## Key Rotation
 
-When a plugin author rotates their minisign signing key (relevant for v2 signing), previously published versions of the plugin retain their existing `integrity.sha256` values. The hash is a property of the archive bytes, not of the signing key. Existing profiles that pin a hash to an old version remain valid — the hash continues to verify correctly as long as the archive bytes are unchanged.
+When a plugin author rotates their minisign signing key (relevant for v2 signing), previously published versions of the plugin retain their existing `integrity.sha256` values. The hash is a property of the archive bytes, not of the signing key. Existing profiles that pin a hash to an old version remain valid; the hash continues to verify correctly as long as the archive bytes are unchanged.
 
 What key rotation affects in v2: signatures on new releases will use the new key. The registry will maintain the author's key history, allowing verifiers to identify which key signed which release. The transparency log entry for each release includes the key used at the time of publication.
 

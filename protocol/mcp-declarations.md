@@ -8,7 +8,7 @@ This document specifies how MCP (Model Context Protocol) servers are declared in
 
 MCP servers are the primary mechanism by which AI coding tools gain access to domain-specific tools: databases, APIs, file systems, search indexes, and more. Without a portable declaration format, a developer who configures a PostgreSQL MCP server in Claude Code must reconfigure it from scratch in Grok Build, and again when onboarding a new teammate. The configuration is tied to the tool, not to the project or the developer's workflow.
 
-The `mcp-servers:` section in `harness.yaml` decouples server configuration from any specific AI coding tool. A harness author declares what MCP servers the harness needs — including how to start them and what environment variables they require — and a conformant implementation handles lifecycle management. The same declaration runs in Claude Code, Grok Build, Copilot, or any other conformant harness implementation.
+The `mcp-servers:` section in `harness.yaml` decouples server configuration from any specific AI coding tool. A harness author declares what MCP servers the harness needs (including how to start them and what environment variables they require) and a conformant implementation handles lifecycle management. The same declaration runs in Claude Code, Grok Build, Copilot, or any other conformant harness implementation.
 
 This is analogous to how `docker-compose.yml` declares services without tying them to a specific machine: the declaration is portable; the execution is local.
 
@@ -28,7 +28,7 @@ MCP servers communicate over one of several transports. The Harness Protocol sup
 
 The `transport` field is required on every MCP server declaration. A declaration without a `transport` field fails validation.
 
-**Transport guidance.** New remote servers SHOULD use `streamable-http`. `http` remains accepted as an alias and existing declarations continue to work unchanged. `sse` is deprecated — implementations MAY warn when it is declared. `ws` is non-standard; an implementation that does not support a transport value SHOULD treat it as unsupported rather than failing the whole document (see the enum-additions guarantee in [Extension Points](../extensions/extension-points.md)).
+**Transport guidance.** New remote servers SHOULD use `streamable-http`. `http` remains accepted as an alias and existing declarations continue to work unchanged. `sse` is deprecated; implementations MAY warn when it is declared. `ws` is non-standard; an implementation that does not support a transport value SHOULD treat it as unsupported rather than failing the whole document (see the enum-additions guarantee in [Extension Points](../extensions/extension-points.md)).
 
 ---
 
@@ -43,10 +43,10 @@ The `stdio` transport starts a local process and communicates with it via standa
 | `transport` | string | Yes | Must be `"stdio"`. |
 | `command` | string | Yes | The executable to invoke. May be an absolute path, a binary on `$PATH`, or a package runner like `uvx` or `npx`. Supports `${VAR_NAME}` substitution. |
 | `args` | array of strings | No | Arguments passed to `command` in order. Each element supports `${VAR_NAME}` substitution. |
-| `env` | object | No | Key-value pairs added to the process environment. Values support `${VAR_NAME}` substitution. This object is **merged** with the inherited environment — it does not replace it. Keys present in both this object and the parent environment use the value from this object. |
+| `env` | object | No | Key-value pairs added to the process environment. Values support `${VAR_NAME}` substitution. This object is **merged** with the inherited environment: it does not replace it. Keys present in both this object and the parent environment use the value from this object. |
 | `source` | string | No | Provenance identifier (reverse-DNS registry identity or `owner/repo`). Records where the server originates; does not change how `command` is invoked. See [Server Provenance and Integrity](#server-provenance-and-integrity). |
 | `version` | string | No | Version or semver range for the server package, complementing any version pinned in `args`. |
-| `integrity` | object | No | `{ sha256 }` — content verification for the server package, where verifiable. |
+| `integrity` | object | No | `{ sha256 }`: content verification for the server package, where verifiable. |
 
 ### Variable Substitution in `stdio`
 
@@ -152,7 +152,7 @@ Any value field in `mcp-servers` that supports substitution uses the `${VAR_NAME
 1. `VAR_NAME` is resolved from the runtime environment at apply time.
 2. If `VAR_NAME` is not set in the environment and has no `default` in the harness `env` declaration, the implementation MUST surface a missing-variable error before attempting to start or connect to the server.
 3. Substitution is performed on the full string value. A field may contain multiple references: `"${HOST}:${PORT}"` is valid.
-4. References to undeclared variables — those without a corresponding entry in the top-level `env` array — are a validation error. The harness file MUST NOT validate if a `${VAR_NAME}` reference cannot be traced to an `env` entry.
+4. References to undeclared variables (those without a corresponding entry in the top-level `env` array) are a validation error. The harness file MUST NOT validate if a `${VAR_NAME}` reference cannot be traced to an `env` entry.
 
 ### Declaration Coverage Requirement
 
@@ -211,7 +211,7 @@ Blocked address ranges for automatic rejection:
 | `fc00::/7` | IPv6 unique local |
 | `169.254.0.0/16` | Link-local |
 
-URL validation MUST resolve hostnames before checking — a hostname that DNS-resolves to a private address MUST be rejected even if the literal URL does not look like a private address (DNS rebinding protection).
+URL validation MUST resolve hostnames before checking; a hostname that DNS-resolves to a private address MUST be rejected even if the literal URL does not look like a private address (DNS rebinding protection).
 
 ### HTTPS Enforcement
 
@@ -225,7 +225,7 @@ Headers in remote transport declarations frequently carry bearer tokens. Header 
 
 ## Server Provenance and Integrity
 
-MCP server declarations may carry optional provenance metadata. These fields make a server's origin auditable and, for local packages, verifiable. They are declarative — they document and enable verification but do not change how a server is launched or contacted.
+MCP server declarations may carry optional provenance metadata. These fields make a server's origin auditable and, for local packages, verifiable. They are declarative; they document and enable verification but do not change how a server is launched or contacted.
 
 | Field | Applies to | Description |
 |-------|-----------|-------------|
@@ -249,7 +249,7 @@ mcp-servers:
 
 ## Authorization, Registry, and Discovery
 
-**Authorization.** Remote MCP servers authorize callers with an OAuth 2.1 flow that binds an access token to a specific server (resource indicators), so a token issued for one server cannot be replayed against another. The Harness Protocol does not model this handshake — it is a runtime negotiation between the client and an authorization server. A portable harness supplies only the token *reference*: a `headers` value such as `Authorization: "Bearer ${SERVER_TOKEN}"` referencing a `sensitive` `env` entry. Implementations perform the OAuth flow at runtime and MUST NOT log resolved sensitive header values.
+**Authorization.** Remote MCP servers authorize callers with an OAuth 2.1 flow that binds an access token to a specific server (resource indicators), so a token issued for one server cannot be replayed against another. The Harness Protocol does not model this handshake; it is a runtime negotiation between the client and an authorization server. A portable harness supplies only the token *reference*: a `headers` value such as `Authorization: "Bearer ${SERVER_TOKEN}"` referencing a `sensitive` `env` entry. Implementations perform the OAuth flow at runtime and MUST NOT log resolved sensitive header values.
 
 **Registry and discovery.** A server's `source` identity resolves against the MCP registry (reverse-DNS names) and, where published, a `.well-known` server card describing the server's metadata and capabilities. These are resolution targets for `source`; the protocol does not require an implementation to consult them, but a conformant implementation that does SHOULD use them to surface provenance to the user before connecting.
 

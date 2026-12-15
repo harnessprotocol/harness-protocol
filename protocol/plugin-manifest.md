@@ -10,10 +10,10 @@ A plugin is a repository that conforms to the plugin manifest format. When a har
 
 The manifest serves four purposes:
 
-1. **Declaration** — tells the implementation what skills and agents the plugin provides, so they can be registered for the session.
-2. **Requirements** — declares the environment variables the plugin needs, so the harness can validate them before starting.
-3. **Compatibility** — specifies the minimum Harness Protocol version the plugin is written against.
-4. **Discovery** — provides category and tags for search, browsing, and marketplace organization.
+1. **Declaration**: tells the implementation what skills and agents the plugin provides, so they can be registered for the session.
+2. **Requirements**: declares the environment variables the plugin needs, so the harness can validate them before starting.
+3. **Compatibility**: specifies the minimum Harness Protocol version the plugin is written against.
+4. **Discovery**: provides category and tags for search, browsing, and marketplace organization.
 
 The `plugin.json` is for plugin **authors**. Harness authors reference plugins via `harness.yaml`; they do not write `plugin.json` files. If you are writing a harness configuration, see [Profile Schema](./profile-schema.md).
 
@@ -41,7 +41,7 @@ If `plugin.json` is absent from the repository root, the plugin cannot be loaded
 
 The canonical name of the plugin. Must be lowercase letters, digits, and hyphens only. Max 64 characters. Pattern: `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$`. Must start and end with a lowercase letter or digit.
 
-The `name` in `plugin.json` does not need to match the `name` the harness author uses in their `plugins[]` entry — the harness `name` is a local alias. However, by convention, they SHOULD match for clarity.
+The `name` in `plugin.json` does not need to match the `name` the harness author uses in their `plugins[]` entry; the harness `name` is a local alias. However, by convention, they SHOULD match for clarity.
 
 ```json
 "name": "data-lineage"
@@ -146,7 +146,7 @@ A future registry (v2) MAY maintain a recommended category list. Plugin authors 
 
 Discovery and classification tags that complement `category` with fine-grained descriptors. Max 10 tags, each max 32 characters. Tags MUST be unique within the array.
 
-Tags use the same semantics as `harness.yaml` `metadata.tags` — free-form strings for search and filtering.
+Tags use the same semantics as `harness.yaml` `metadata.tags`: free-form strings for search and filtering.
 
 ```json
 "tags": ["sql", "data-lineage", "column-level", "postgresql"]
@@ -160,7 +160,7 @@ Tags use the same semantics as `harness.yaml` `metadata.tags` — free-form stri
 |-------|------|----------|
 | `skills` | array of strings | No |
 
-An array of skill names this plugin provides. Each string is a skill identifier — lowercase, hyphens allowed. Skills are invocable as slash commands at runtime (e.g., a skill named `"research"` is invoked as `/research`).
+An array of skill names this plugin provides. Each string is a skill identifier: lowercase, hyphens allowed. Skills are invocable as slash commands at runtime (e.g., a skill named `"research"` is invoked as `/research`).
 
 The skill implementation files (prompt templates, context files) are located within the plugin repository. The manifest declares the names; the implementation resolves the files by convention.
 
@@ -256,8 +256,8 @@ In v1, the only valid value is `"1"`. Future protocol versions will add valid va
 
 The plugin author's recommended loading mode. This tells harness authors and implementations how the plugin is best consumed:
 
-- `eager` — load all tools and context at session start. Appropriate for plugins whose tools are used frequently throughout a session.
-- `deferred` — load on first invocation. Appropriate for plugins with large tool schemas or specialized tools that are only needed occasionally. Reduces initial context window size.
+- `eager`: load all tools and context at session start. Appropriate for plugins whose tools are used frequently throughout a session.
+- `deferred`: load on first invocation. Appropriate for plugins with large tool schemas or specialized tools that are only needed occasionally. Reduces initial context window size.
 
 The harness author may override this recommendation in their `plugins[]` declaration. The `loading` field in `harness.yaml` takes precedence over the plugin manifest's recommendation.
 
@@ -378,7 +378,7 @@ Plugin-bundled MCP servers and profile-level MCP servers (declared in `harness.y
 
 | Rule | Severity |
 |------|----------|
-| `name` is required and MUST match `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` — must start and end with a lowercase letter or digit | Error |
+| `name` is required and MUST match `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$`: must start and end with a lowercase letter or digit | Error |
 | `description` is required | Error |
 | `version` is required and MUST be valid semver | Error |
 | `category`, if present, MUST match `^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$` and be max 32 characters | Error |

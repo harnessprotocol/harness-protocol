@@ -1,15 +1,15 @@
 ---
 title: Fragments
-description: "kind: fragment — partial harness documents for composition and reuse."
+description: "kind: fragment, partial harness documents for composition and reuse."
 ---
 
-This document specifies the `kind: fragment` feature of the Harness Protocol. Fragments are partial harness documents designed for sharing and composition — the building block layer beneath complete profiles.
+This document specifies the `kind: fragment` feature of the Harness Protocol. Fragments are partial harness documents designed for sharing and composition, the building block layer beneath complete profiles.
 
 ---
 
 ## What Is a Fragment?
 
-A fragment is a `harness.yaml` document with `kind: fragment`. It is structurally valid but intentionally incomplete: it may omit fields that would be required in a full profile. A fragment is not directly applicable as a harness configuration — it is a reusable piece of configuration meant to be composed into one.
+A fragment is a `harness.yaml` document with `kind: fragment`. It is structurally valid but intentionally incomplete: it may omit fields that would be required in a full profile. A fragment is not directly applicable as a harness configuration; it is a reusable piece of configuration meant to be composed into one.
 
 The most common fragment shapes are:
 
@@ -33,9 +33,9 @@ The only behavioral difference between `kind: fragment` and `kind: profile` is *
 | Co-constraints (e.g., `sensitive: true` + `default` forbidden) | Yes | Yes |
 | Cross-field validation (all `${VAR_NAME}` refs declared in `env`) | Yes | Yes |
 
-A fragment that is structurally invalid — wrong types, invalid enum values, forbidden field combinations — fails validation even without required-field checks. `kind: fragment` relaxes only required-field presence, not structural correctness.
+A fragment that is structurally invalid (wrong types, invalid enum values, forbidden field combinations) fails validation even without required-field checks. `kind: fragment` relaxes only required-field presence, not structural correctness.
 
-The `metadata` block is optional in fragments. A fragment SHOULD include `metadata` for discoverability. A fragment without metadata is valid but opaque — consumers cannot identify or describe it without inspecting its contents. If `metadata` is present in a fragment, the same naming constraints apply as in a profile (`metadata.name` MUST match `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` if present — must start and end with a lowercase letter or digit).
+The `metadata` block is optional in fragments. A fragment SHOULD include `metadata` for discoverability. A fragment without metadata is valid but opaque; consumers cannot identify or describe it without inspecting its contents. If `metadata` is present in a fragment, the same naming constraints apply as in a profile (`metadata.name` MUST match `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` if present, must start and end with a lowercase letter or digit).
 
 ---
 
@@ -152,8 +152,8 @@ A fragment may itself use `extends` to compose from other fragments. The full in
 
 *Non-normative:* Fragments are the foundational unit for the v2 layers, which build on them in complementary ways:
 
-- **[Exchange](/docs/specification/exchange)** — peer-to-peer (1:1) sharing of a fragment through a signed, consent-first offer flow ("AirDrop for harnesses"). See [HEP-7](https://github.com/harnessprotocol/harness-protocol/blob/main/heps/hep-0007-exchange-layer.md).
-- **[Registry](/docs/specification/registry)** — hosted, one-to-many discovery: publish a fragment to a public index, then search and fetch it by purpose at `harnessprotocol.io`. See [HEP-8](https://github.com/harnessprotocol/harness-protocol/blob/main/heps/hep-0008-registry-layer.md).
+- **[Exchange](/docs/specification/exchange)**: peer-to-peer (1:1) sharing of a fragment through a signed, consent-first offer flow ("AirDrop for harnesses"). See [HEP-7](https://github.com/harnessprotocol/harness-protocol/blob/main/heps/hep-0007-exchange-layer.md).
+- **[Registry](/docs/specification/registry)**: hosted, one-to-many discovery: publish a fragment to a public index, then search and fetch it by purpose at `harnessprotocol.io`. See [HEP-8](https://github.com/harnessprotocol/harness-protocol/blob/main/heps/hep-0008-registry-layer.md).
 
 The v1 fragment format is designed to require no changes when these ship: a fragment authored today is Exchange-compatible and Registry-indexable unmodified. The schema is stable; v2 adds transport and discovery, not new document concepts.
 

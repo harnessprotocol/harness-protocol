@@ -11,7 +11,7 @@ This document specifies the **Exchange layer** of the Harness Protocol: a push-b
 
 ## What Exchange Is
 
-Exchange is the "AirDrop for harnesses": a way for two people to move a fragment between them without a registry, a GitHub account on both ends, or a persistent server. It adds a **transport envelope and a flow** on top of the v1 fragment format — not new `harness.yaml` concepts. A fragment authored under v1 is Exchange-compatible without modification.
+Exchange is the "AirDrop for harnesses": a way for two people to move a fragment between them without a registry, a GitHub account on both ends, or a persistent server. It adds a **transport envelope and a flow** on top of the v1 fragment format, not new `harness.yaml` concepts. A fragment authored under v1 is Exchange-compatible without modification.
 
 Three properties define it:
 
@@ -19,7 +19,7 @@ Three properties define it:
 - **The flow is consent-first.** A sender cannot cause a fragment to be applied without the receiver previewing it. There is no "push and apply" shortcut. This is a security property.
 - **Identity is self-sovereign.** A participant's identity is an ed25519 public key, not an account on a central server. The trust assertion is "I recognize this key fingerprint," not "this key is certified to belong to Alice."
 
-Exchange is strictly **one-to-one (push)**. One-to-many distribution — publish once, many fetch — is the [Registry](/docs/specification/registry) layer's responsibility, not Exchange's.
+Exchange is strictly **one-to-one (push)**. One-to-many distribution (publish once, many fetch) is the [Registry](/docs/specification/registry) layer's responsibility, not Exchange's.
 
 ---
 
@@ -63,7 +63,7 @@ An offer is a JSON document that wraps a fragment with provenance metadata and a
 
 | Field | Required | Meaning |
 |-------|----------|---------|
-| `version` | yes | Envelope format version. MUST be the string `"1"`. This is the Exchange layer's own version — independent of the `harness.yaml` `version` field and of the "v2" milestone label. Receivers MUST reject unrecognized versions. |
+| `version` | yes | Envelope format version. MUST be the string `"1"`. This is the Exchange layer's own version: independent of the `harness.yaml` `version` field and of the "v2" milestone label. Receivers MUST reject unrecognized versions. |
 | `type` | yes | MUST be `"offer"`. Receivers MUST reject unknown types. `"receipt"` is reserved for a future version. |
 | `sender.key` | yes | The sender's ed25519 public key, lowercase hex (64 chars). The only authenticated identity. |
 | `sender.display` | no | An UNVERIFIED display name. A hint only; receivers MUST NOT treat it as authenticated. |
@@ -81,7 +81,7 @@ An envelope MUST carry exactly one of `fragment` or `encrypted-fragment`. The wr
 
 The `signature` is a detached ed25519 signature produced by the sender's private key. For a **plaintext** envelope it covers the *canonical-JSON bytes* of `fragment` (object keys sorted, no insignificant whitespace). For an **encrypted** envelope it covers the raw `encrypted-fragment.ciphertext` bytes. The signature asserts only "I, holder of this key, produced this content"; it deliberately does not cover `message` or `expires`.
 
-Receivers MUST verify the signature **before** displaying the preview. Verification failure is a hard rejection — there is no "proceed anyway" path. *Non-normative error:*
+Receivers MUST verify the signature **before** displaying the preview. Verification failure is a hard rejection, and there is no "proceed anyway" path. *Non-normative error:*
 
 ```
 Exchange error: signature verification failed.
@@ -123,7 +123,7 @@ The preview MUST NOT apply any part of the fragment before the receiver decides,
 
 ### Apply and provenance
 
-An accepted fragment is applied via the same inheritance mechanism as any other `extends` entry (see [Inheritance](/docs/specification/inheritance)) — it gains no special privilege from having arrived through Exchange. The receiver writes the fragment into a local exchange store and references it with a standard v1 **local source** (a `./` relative path; see [Source Resolution](/docs/specification/source-resolution)). No new `harness.yaml` fields and no new source schemes are introduced:
+An accepted fragment is applied via the same inheritance mechanism as any other `extends` entry (see [Inheritance](/docs/specification/inheritance)); it gains no special privilege from having arrived through Exchange. The receiver writes the fragment into a local exchange store and references it with a standard v1 **local source** (a `./` relative path; see [Source Resolution](/docs/specification/source-resolution)). No new `harness.yaml` fields and no new source schemes are introduced:
 
 ```yaml
 extends:
@@ -131,7 +131,7 @@ extends:
     version: "1.0.0"
 ```
 
-Provenance — the sender key fingerprint, the received-at time, and whether the receiver edited the fragment at Accept — is retained by the implementation in its exchange store (for example, a sidecar entry keyed by file name), **not** as fields on the `extends` entry: under v1 an `extends` item admits only `source` and `version`, so annotating it would make the applied harness invalid against the unchanged v1 schema. The protocol defines the provenance an implementation MUST retain; the on-disk format of the exchange store is an implementation concern.
+Provenance (the sender key fingerprint, the received-at time, and whether the receiver edited the fragment at Accept) is retained by the implementation in its exchange store (for example, a sidecar entry keyed by file name), **not** as fields on the `extends` entry: under v1 an `extends` item admits only `source` and `version`, so annotating it would make the applied harness invalid against the unchanged v1 schema. The protocol defines the provenance an implementation MUST retain; the on-disk format of the exchange store is an implementation concern.
 
 ---
 
@@ -140,7 +140,7 @@ Provenance — the sender key fingerprint, the received-at time, and whether the
 The offer envelope is identical regardless of how it travels. Two transports are normative for v2; two are deferred.
 
 - **Clipboard / file (MVP).** The sender writes the envelope to a file or the clipboard; the receiver opens or pastes it. No server, works offline, works across any channel. The correct zero-infrastructure MVP.
-- **HTTP pull (production).** The sender posts the offer to a short-lived URL (own server or relay); the receiver fetches it by URL. The relay enforces expiry and single-use, sees only opaque (encrypted) bytes, and is **not** a trust anchor — signature verification is end-to-end. The spec defines a minimal relay API so community-operated relays interoperate.
+- **HTTP pull (production).** The sender posts the offer to a short-lived URL (own server or relay); the receiver fetches it by URL. The relay enforces expiry and single-use, sees only opaque (encrypted) bytes, and is **not** a trust anchor; signature verification is end-to-end. The spec defines a minimal relay API so community-operated relays interoperate.
 - **WebSocket relay** and **WebRTC peer-to-peer** are **deferred** beyond initial v2; HTTP pull plus content encryption covers the core use case.
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: Profile Schema
-description: Complete harness.yaml field reference — all fields, types, and validation rules.
+description: Complete harness.yaml field reference, with all fields, types, and validation rules.
 ---
 
 This document specifies the complete `harness.yaml` format for Harness Protocol v1. Every field, constraint, and validation rule is defined here. The JSON Schema at `https://harnessprotocol.io/schema/v1/harness.schema.json` is the machine-readable complement to this document.
@@ -56,7 +56,7 @@ The presence or absence of `$schema` does not affect runtime validation. Impleme
 |-------|------|----------|---------|
 | `version` | string | Yes | — |
 
-The Harness Protocol version. For v1, this MUST be the string `"1"` — not the integer `1`.
+The Harness Protocol version. For v1, this MUST be the string `"1"`, not the integer `1`.
 
 ```yaml
 version: "1"   # CORRECT: string
@@ -81,8 +81,8 @@ The JSON Schema enforces `"type": "string"`, so any conformant validator will re
 
 Declares the document type:
 
-- `profile` — A complete harness document. All required fields are enforced. Suitable for direct application.
-- `fragment` — A partial harness document. Required-field validation is relaxed. Used as a building block for composition via the `extends` mechanism or the v2 Exchange layer.
+- `profile`: A complete harness document. All required fields are enforced. Suitable for direct application.
+- `fragment`: A partial harness document. Required-field validation is relaxed. Used as a building block for composition via the `extends` mechanism or the v2 Exchange layer.
 
 **Validation behavior:**
 
@@ -153,14 +153,14 @@ metadata:
 
 ### Loading Mode
 
-The `loading` field controls progressive skill disclosure — when a plugin's tools and context are injected into the agent's context window.
+The `loading` field controls progressive skill disclosure: when a plugin's tools and context are injected into the agent's context window.
 
 | Value | Behavior |
 |-------|----------|
 | `eager` (default) | All plugin tools and context are loaded at session start. This is the current behavior and the default when `loading` is absent. |
 | `deferred` | Plugin tools are registered by name only at session start. Full tool schemas, context, and frontmatter are loaded the first time the agent invokes any tool from the plugin. Reduces initial context size. |
 
-**Design rationale:** Research (Chroma, LangChain) shows that model performance degrades as context length increases — a phenomenon called *context rot*. Progressive disclosure is one of three core mitigations identified by LangChain: don't load all tool frontmatter at startup, load on demand. Claude Code already implements deferred tool loading internally; this field lets profiles declare the intent portably.
+**Design rationale:** Research (Chroma, LangChain) shows that model performance degrades as context length increases, a phenomenon called *context rot*. Progressive disclosure is one of three core mitigations identified by LangChain: don't load all tool frontmatter at startup, load on demand. Claude Code already implements deferred tool loading internally; this field lets profiles declare the intent portably.
 
 **Precedence:** If a plugin's `plugin.json` declares `loading: deferred` but the harness profile declares `loading: eager` (or omits the field, defaulting to eager), the harness profile wins. The plugin manifest expresses the author's recommendation; the harness author has final say.
 
@@ -176,7 +176,7 @@ The `loading` field controls progressive skill disclosure — when a plugin's to
 
 ### Inheritance (via `extends`)
 
-When a child harness extends a parent, plugin lists are **unioned**. If both declare a plugin with the same `name`, the child's entire plugin object replaces the parent's. There is no field-level merge within a plugin entry — the child's `version`, `config`, `integrity`, and all other fields are used as-is.
+When a child harness extends a parent, plugin lists are **unioned**. If both declare a plugin with the same `name`, the child's entire plugin object replaces the parent's. There is no field-level merge within a plugin entry; the child's `version`, `config`, `integrity`, and all other fields are used as-is.
 
 ### Example
 
@@ -200,7 +200,7 @@ plugins:
 
 ## `skills`
 
-`skills` is an array of skill declarations. A **skill** is a portable, named capability — a directory containing a `SKILL.md` file and optional supporting resources — that an agent loads on demand. Skills may be bundled by a plugin or declared directly here; this section lets a harness declare a skill without authoring or depending on a full plugin. See HEP-4.
+`skills` is an array of skill declarations. A **skill** is a portable, named capability (a directory containing a `SKILL.md` file and optional supporting resources) that an agent loads on demand. Skills may be bundled by a plugin or declared directly here; this section lets a harness declare a skill without authoring or depending on a full plugin. See HEP-4.
 
 ### Skill Entry Fields
 
@@ -210,12 +210,12 @@ plugins:
 | `source` | string | Yes¹ | — | `owner/repo`, `owner/repo/path/to/skill`, or `./local/path`. See [Source Resolution](./source-resolution). |
 | `version` | string | No | latest | Semver range constraint for `owner/repo` sources. Ignored for local-path sources. |
 | `description` | string | No | — | Display override for this skill in this profile's context. |
-| `enabled` | boolean | No | `true` | When `false`, the skill is declared but not activated — used to disable a skill inherited from a parent profile. |
+| `enabled` | boolean | No | `true` | When `false`, the skill is declared but not activated: used to disable a skill inherited from a parent profile. |
 | `loading` | enum | No | `deferred` | When the skill's full content is loaded. See [Loading Mode](#skill-loading-mode). |
 | `integrity` | object | No | — | Content verification. |
 | `integrity.sha256` | string | No | — | SHA-256 hash of the skill archive. Hex-encoded, lowercase. 64 characters. |
 
-¹ `source` is required for any skill that is being declared. It is **optional** when the entry only suppresses an inherited skill via `enabled: false` — in that case `name` alone identifies the skill to suppress. The JSON Schema enforces this conditionally.
+¹ `source` is required for any skill that is being declared. It is **optional** when the entry only suppresses an inherited skill via `enabled: false`; in that case `name` alone identifies the skill to suppress. The JSON Schema enforces this conditionally.
 
 ### Skill Loading Mode
 
@@ -223,7 +223,7 @@ A skill is progressive-disclosure by construction: only its `name` and `descript
 
 | Value | Behavior |
 |-------|----------|
-| `deferred` (default) | Only the skill's metadata (name, description) is loaded at session start; the body is loaded on first invocation. This is the default — it keeps initial context small. |
+| `deferred` (default) | Only the skill's metadata (name, description) is loaded at session start; the body is loaded on first invocation. This is the default: it keeps initial context small. |
 | `eager` | The full skill is loaded at session start. |
 
 Note that this default is the inverse of `plugins`, which default to `eager`. Skills default to `deferred` because the format is designed for on-demand loading.
@@ -237,7 +237,7 @@ Note that this default is the inverse of `plugins`, which default to `eager`. Sk
 
 ### Resolution Relative to Plugins
 
-A skill bundled by a plugin and a skill declared in `skills` are both registered for the session. If a directly-declared skill and a plugin-bundled skill share a `name`, the directly-declared `skills` entry wins — the harness author's explicit declaration is more specific than a transitive plugin payload.
+A skill bundled by a plugin and a skill declared in `skills` are both registered for the session. If a directly-declared skill and a plugin-bundled skill share a `name`, the directly-declared `skills` entry wins; the harness author's explicit declaration is more specific than a transitive plugin payload.
 
 ### Inheritance (via `extends`)
 
@@ -263,7 +263,7 @@ skills:
 
 ## `architectural-constraints`
 
-`architectural-constraints` is an optional object that declares the structural rules, linters, and review policies enforced by this harness. It separates deterministic enforcement (linters, structural tests) from probabilistic review (LLM-based) — combining both creates defense-in-depth for AI-generated code.
+`architectural-constraints` is an optional object that declares the structural rules, linters, and review policies enforced by this harness. It separates deterministic enforcement (linters, structural tests) from probabilistic review (LLM-based); combining both creates defense-in-depth for AI-generated code.
 
 The field is derived from Böckeler's analysis of production AI-maintained codebases, which identifies a three-component harness model: context engineering, architectural constraints, and garbage collection. This section encodes the second component as a first-class protocol field.
 
@@ -313,9 +313,9 @@ An object declaring LLM-based architectural review behavior:
 | `guidance` | string | No | — | Prose document describing the harness's architectural philosophy. Agents use this to calibrate reviews. |
 
 `review-policy.patterns[].severity` values:
-- `error` — blocks merge if reviewer detects a violation
-- `warning` (default) — flagged but merge allowed
-- `info` — noted but non-blocking
+- `error`: blocks merge if reviewer detects a violation
+- `warning` (default): flagged but merge allowed
+- `info`: noted but non-blocking
 
 ### Constraints
 
@@ -399,7 +399,7 @@ architectural-constraints:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `transport` | string | Yes | `"streamable-http"` (canonical) or `"http"` (accepted alias — treated identically). |
+| `transport` | string | Yes | `"streamable-http"` (canonical) or `"http"` (accepted alias: treated identically). |
 | `url` | string (URI) | Yes | HTTP(S) URL of the MCP server endpoint. |
 | `headers` | object | No | HTTP headers to include in requests. Values may reference harness env declarations via `${VAR_NAME}` syntax. |
 | `source` | string | No | Provenance identifier (reverse-DNS registry identity or `owner/repo`). |
@@ -409,7 +409,7 @@ architectural-constraints:
 
 ### Transport: sse and ws
 
-The `sse` (Server-Sent Events) and `ws` (WebSocket) transports share the same network field structure (`transport`, `url`, `headers`, plus optional `source`/`version`). `sse` is the **legacy** transport, deprecated for new servers and retained for compatibility; implementations MAY warn when it is declared. `ws` is **non-standard and implementation-specific** — not part of the recommended set, but retained for forward compatibility. New servers SHOULD use `streamable-http`. See [MCP Declarations](./mcp-declarations) for full details, transport guidance, and security considerations for all network transports.
+The `sse` (Server-Sent Events) and `ws` (WebSocket) transports share the same network field structure (`transport`, `url`, `headers`, plus optional `source`/`version`). `sse` is the **legacy** transport, deprecated for new servers and retained for compatibility; implementations MAY warn when it is declared. `ws` is **non-standard and implementation-specific**, not part of the recommended set, but retained for forward compatibility. New servers SHOULD use `streamable-http`. See [MCP Declarations](./mcp-declarations) for full details, transport guidance, and security considerations for all network transports.
 
 ### Environment Variable References
 
@@ -419,7 +419,7 @@ Values in `env` (for stdio) and `headers` (for http) may use `${VAR_NAME}` synta
 
 ### Inheritance (via `extends`)
 
-When a child harness extends a parent, MCP server maps are **unioned** by server name. If both declare a server with the same name, the child's declaration takes precedence entirely (no field-level merge — the child's full server object wins).
+When a child harness extends a parent, MCP server maps are **unioned** by server name. If both declare a server with the same name, the child's declaration takes precedence entirely (no field-level merge; the child's full server object wins).
 
 ### Example
 
@@ -471,7 +471,7 @@ mcp-servers:
 
 ### Constraint: Declaration Coverage
 
-Every variable referenced via `${VAR_NAME}` in `mcp-servers` MUST have a corresponding entry in `env`. The reverse is not required — `env` may declare variables that are not used in `mcp-servers` (they may be used by plugins or instructions).
+Every variable referenced via `${VAR_NAME}` in `mcp-servers` MUST have a corresponding entry in `env`. The reverse is not required: `env` may declare variables that are not used in `mcp-servers` (they may be used by plugins or instructions).
 
 ### Inheritance (via `extends`)
 
@@ -515,7 +515,7 @@ env:
 
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
-| `operational` | string or null | No | — | Instructions for how to work: build commands, architecture, gotchas. Maps to `AGENTS.md` — the cross-tool instruction file read natively by most implementations — and to `CLAUDE.md` (Claude Code) or the equivalent operational context file. Value is inline text, a `file://` path, or an `https://` URL. |
+| `operational` | string or null | No | — | Instructions for how to work: build commands, architecture, gotchas. Maps to `AGENTS.md`, the cross-tool instruction file read natively by most implementations, and to `CLAUDE.md` (Claude Code) or the equivalent operational context file. Value is inline text, a `file://` path, or an `https://` URL. |
 | `behavioral` | string or null | No | — | Instructions for how to behave: tone, autonomy level, workflow conventions. Maps to `AGENT.md` (Claude Code) or the equivalent behavioral instructions file. Same value formats. |
 | `identity` | string or null | No | — | Identity context for the agent. Maps to `SOUL.md`. Same value formats. Set to `null` to explicitly declare no identity instructions. |
 | `import-mode` | enum | No | `merge` | How child instructions combine with parent instructions. Values: `merge`, `replace`, `skip`. |
@@ -532,15 +532,15 @@ Each instruction field accepts three content formats:
 
 ### Import Mode Semantics
 
-**`merge` (default):** The child's instruction content is appended after the parent's instruction content for each field. Both sets of instructions are active. This is the safe default — it never silently discards parent instructions.
+**`merge` (default):** The child's instruction content is appended after the parent's instruction content for each field. Both sets of instructions are active. This is the safe default: it never silently discards parent instructions.
 
-**`replace`:** The child's instruction content replaces the parent's entirely for fields the child declares. Fields the child does not declare pass through unchanged from the parent. Because `replace` discards parent instructions — which may include safety or policy constraints — conformant implementations **MUST require explicit user confirmation** before applying a profile that uses `import-mode: replace`.
+**`replace`:** The child's instruction content replaces the parent's entirely for fields the child declares. Fields the child does not declare pass through unchanged from the parent. Because `replace` discards parent instructions (which may include safety or policy constraints), conformant implementations **MUST require explicit user confirmation** before applying a profile that uses `import-mode: replace`.
 
 **`skip`:** The child declares no instructions. The parent's instructions pass through to the session unchanged. Useful for fragments that are purely additive (plugins, MCP servers) and intentionally defer to whatever instructions the consuming profile uses.
 
 ### Inheritance Interaction
 
-`import-mode` governs how this harness's instructions relate to the instructions inherited from `extends`. It does not affect how a child of this harness inherits from this harness — that is governed by the child's own `import-mode`.
+`import-mode` governs how this harness's instructions relate to the instructions inherited from `extends`. It does not affect how a child of this harness inherits from this harness; that is governed by the child's own `import-mode`.
 
 ### Example
 
@@ -569,9 +569,9 @@ instructions:
 | `ask` | array of strings | No | Tool names or glob patterns that require user confirmation before each use. |
 
 Tool name patterns support `*` as a wildcard. Examples:
-- `"Read"` — the Read tool by exact name
-- `"mcp__*__delete_*"` — any MCP tool whose name contains "delete"
-- `"Bash"` — the Bash tool
+- `"Read"`: the Read tool by exact name
+- `"mcp__*__delete_*"`: any MCP tool whose name contains "delete"
+- `"Bash"`: the Bash tool
 
 **Inheritance rules for tools:**
 - `allow`: **Intersected** across the inheritance chain. A tool is allowed only if every ancestor that defines a `permissions.tools.allow` list includes it (or uses a matching pattern). Most restrictive wins.
@@ -637,7 +637,7 @@ permissions:
 
 ## `policy`
 
-`policy` is an optional object expressing organization or team governance constraints. Unlike every other section, a `policy` is a **ceiling**: it constrains what extending or consuming profiles may grant, and downstream profiles may narrow it but never widen it. A document with no `policy` section imposes no managed constraints — exactly the behavior of v1 before this section existed. The protocol declares intent and specifies what implementations MUST reject at apply time; the runtime enforcement boundary remains the implementation's. See HEP-6 and [Inheritance](./inheritance) for precedence semantics.
+`policy` is an optional object expressing organization or team governance constraints. Unlike every other section, a `policy` is a **ceiling**: it constrains what extending or consuming profiles may grant, and downstream profiles may narrow it but never widen it. A document with no `policy` section imposes no managed constraints, exactly the behavior of v1 before this section existed. The protocol declares intent and specifies what implementations MUST reject at apply time; the runtime enforcement boundary remains the implementation's. See HEP-6 and [Inheritance](./inheritance) for precedence semantics.
 
 ### Fields
 
@@ -657,7 +657,7 @@ permissions:
 
 ### Enforcement
 
-A `policy` is applied after `extends` resolution produces a candidate effective configuration (see [Application](./application)). A violation — a server/plugin/skill source outside the allowlist or matched by the denylist, a permission grant exceeding a ceiling, or a missing integrity hash when `require-integrity` is `true` — is a **validation error**. The harness is not applied; there is no partial application and no silent stripping of violating entries.
+A `policy` is applied after `extends` resolution produces a candidate effective configuration (see [Application](./application)). A violation (a server/plugin/skill source outside the allowlist or matched by the denylist, a permission grant exceeding a ceiling, or a missing integrity hash when `require-integrity` is `true`) is a **validation error**. The harness is not applied; there is no partial application and no silent stripping of violating entries.
 
 ### Inheritance
 
@@ -720,7 +720,7 @@ For a harness with `extends: [A, B]`:
 | `permissions.tools.ask` | Union (any ancestor's ask propagates). |
 | `permissions.paths` | Union (additive only). |
 | `permissions.network` | Union (additive only). |
-| `policy` | Does **not** merge like other sections — it accumulates as a ceiling (allowlists intersect, denylists union, permission ceilings intersect, `require-integrity` monotonic). A child can only tighten it. See [`policy`](#policy). |
+| `policy` | Does **not** merge like other sections: it accumulates as a ceiling (allowlists intersect, denylists union, permission ceilings intersect, `require-integrity` monotonic). A child can only tighten it. See [`policy`](#policy). |
 | `metadata` | Child's metadata is used as-is; parent metadata is not merged. |
 | `kind` | Child's kind is used. |
 

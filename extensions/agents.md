@@ -9,9 +9,9 @@
 
 12 of 15 surveyed AI coding tools support sub-agents or multi-agent workflows. The patterns range from Claude Code's built-in and custom agent definitions, to Roo Code's boomerang orchestration, to Copilot's `.agent.md` files, to Devin's multi-session orchestration.
 
-The Harness Protocol v1 has no native agent concept. The `agents` section lets a harness profile declare named agents with per-agent model selection, permissions, instructions, and isolation modes — enabling portable multi-agent workflows.
+The Harness Protocol v1 has no native agent concept. The `agents` section lets a harness profile declare named agents with per-agent model selection, permissions, instructions, and isolation modes, enabling portable multi-agent workflows.
 
-**Ecosystem note (June 2026).** Multi-agent has matured along two axes a future `agents` HEP should account for. (1) *Orchestration primitives* beyond simple sub-agents — agent teams (a lead supervising peer sessions) and scripted fan-out workflows (a runtime orchestrating many subagents, with results held outside the context window) are now in production tooling; isolation modes (e.g., per-agent git worktrees) are common. (2) *Inter-agent interoperation* — the agent-to-agent (A2A) protocol, with capability-advertising Agent Cards published at well-known locations, is in production for cross-system agent coordination, and complements MCP (tool access) rather than competing with it. A portable `agents` section should model the declarative agent *configuration* (model, instructions, permissions, isolation) and MAY reference an external A2A Agent Card for agents that live outside the harness, while leaving orchestration strategy to the implementation.
+**Ecosystem note (June 2026).** Multi-agent has matured along two axes a future `agents` HEP should account for. (1) *Orchestration primitives* beyond simple sub-agents: agent teams (a lead supervising peer sessions) and scripted fan-out workflows (a runtime orchestrating many subagents, with results held outside the context window) are now in production tooling; isolation modes (e.g., per-agent git worktrees) are common. (2) *Inter-agent interoperation*: the agent-to-agent (A2A) protocol, with capability-advertising Agent Cards published at well-known locations, is in production for cross-system agent coordination, and complements MCP (tool access) rather than competing with it. A portable `agents` section should model the declarative agent *configuration* (model, instructions, permissions, isolation) and MAY reference an external A2A Agent Card for agents that live outside the harness, while leaving orchestration strategy to the implementation.
 
 ---
 
@@ -29,7 +29,7 @@ Error: 'agents' is a reserved field. The agents system is specified in Harness P
 
 ### Agents are named configurations, not executables
 
-An agent in the Harness Protocol is not a binary or a service — it is a named bundle of configuration (model + instructions + permissions + isolation) that a tool can instantiate. The tool decides how to implement agents (subprocess, worktree, container, etc.).
+An agent in the Harness Protocol is not a binary or a service; it is a named bundle of configuration (model + instructions + permissions + isolation) that a tool can instantiate. The tool decides how to implement agents (subprocess, worktree, container, etc.).
 
 ### Agents inherit from the parent harness
 
@@ -100,7 +100,7 @@ agents:
 
 ## Patterns from the Ecosystem
 
-### Claude Code — Markdown agent definitions
+### Claude Code: Markdown agent definitions
 
 Claude Code defines agents as markdown files with YAML frontmatter:
 
@@ -115,11 +115,11 @@ Review code changes for security issues.
 
 The Harness Protocol `agents` section compiles to this format for the Claude Code target.
 
-### Roo Code — Boomerang orchestration
+### Roo Code: Boomerang orchestration
 
-Roo Code's "boomerang" pattern uses an Orchestrator mode that has no direct tools — it can only delegate to specialized modes (Code, Architect, Debug). Each mode returns a summary. This maps to a harness agent definition where the orchestrator has `tools.deny: ["*"]` except for a delegation tool.
+Roo Code's "boomerang" pattern uses an Orchestrator mode that has no direct tools, so it can only delegate to specialized modes (Code, Architect, Debug). Each mode returns a summary. This maps to a harness agent definition where the orchestrator has `tools.deny: ["*"]` except for a delegation tool.
 
-### Copilot — .agent.md files
+### Copilot: .agent.md files
 
 GitHub Copilot supports custom agents via `.agent.md` files with frontmatter:
 
@@ -134,7 +134,7 @@ Instructions for this agent.
 
 The Harness Protocol `agents` section compiles to `.agent.md` for the Copilot target.
 
-### Devin — Managed Devins
+### Devin: Managed Devins
 
 Devin supports multi-session orchestration where a coordinator session spawns child sessions. This is the most extreme form of agent isolation (separate cloud VMs). The harness `isolation: container` maps loosely to this pattern.
 

@@ -3,14 +3,14 @@ title: Threat Model
 description: Threat model and security design for the Harness Protocol.
 ---
 
-**Status:** Draft
+**Status:** Stable
 **Version:** Harness Protocol v1
 
 ---
 
 ## Scope
 
-This document covers the security threat model for the **Harness Protocol v1 specification** — the `harness.yaml` format, its schema constraints, and the behavioral rules that conforming implementations must follow.
+This document covers the security threat model for the **Harness Protocol v1 specification**: the `harness.yaml` format, its schema constraints, and the behavioral rules that conforming implementations must follow.
 
 **In scope:**
 - The `harness.yaml` format and its security-relevant fields
@@ -19,9 +19,9 @@ This document covers the security threat model for the **Harness Protocol v1 spe
 - Mitigations that the spec defines and that implementations must enforce
 
 **Out of scope:**
-- Vulnerabilities in specific harness implementations (e.g., harness-kit bugs) — those are implementation concerns
+- Vulnerabilities in specific harness implementations (e.g., harness-kit bugs); those are implementation concerns
 - Vulnerabilities in plugin code after it has been installed and reviewed by the user
-- Vulnerabilities in third-party MCP servers — remote servers are untrusted by design; their behavior is their operator's responsibility
+- Vulnerabilities in third-party MCP servers: remote servers are untrusted by design; their behavior is their operator's responsibility
 - Prompt injection attacks from user-provided content within a session (a separate AI safety concern)
 - Network-layer attacks below the HTTPS transport (e.g., BGP hijacking, DNS infrastructure compromise)
 
@@ -31,7 +31,7 @@ This document covers the security threat model for the **Harness Protocol v1 spe
 
 | Asset | Description | Why it matters |
 |-------|-------------|----------------|
-| **User credentials** | API keys, tokens, and passwords declared in `env[]` | Compromise grants the attacker the same access the key provides — cloud accounts, code repos, paid API usage |
+| **User credentials** | API keys, tokens, and passwords declared in `env[]` | Compromise grants the attacker the same access the key provides: cloud accounts, code repos, paid API usage |
 | **Filesystem access** | Files and directories the harness can read or write | A harness with broad path access can exfiltrate source code, configuration files, and private data |
 | **System command execution** | Processes launched by `stdio` MCP server configs | Arbitrary command execution on the user's machine |
 | **AI instruction integrity** | The user's safety rules and behavioral constraints | If profile instructions can override safety rules, the AI can be turned against the user |
@@ -44,7 +44,7 @@ This document covers the security threat model for the **Harness Protocol v1 spe
 
 **Malicious profile author:** An attacker who publishes or distributes a `harness.yaml` designed to harm users who import it. May operate under a legitimate-looking identity. Goals: credential theft, instruction subversion, lateral movement.
 
-**Compromised plugin:** A plugin that was legitimate when published but has been modified by a supply-chain attacker — either by compromising the plugin author's repository, hijacking an `owner/repo` namespace, or exploiting version resolution to substitute a malicious version.
+**Compromised plugin:** A plugin that was legitimate when published but has been modified by a supply-chain attacker: either by compromising the plugin author's repository, hijacking an `owner/repo` namespace, or exploiting version resolution to substitute a malicious version.
 
 **Malicious MCP server operator:** An operator who runs a network-reachable MCP server (`http`, `sse`, or `ws` transport) that responds with tool payloads designed to manipulate the AI, exfiltrate context, or probe the user's internal network.
 
@@ -74,7 +74,7 @@ A user who doesn't read the full profile file might not notice the `default` fie
 
 **Mitigations in v1:**
 - The JSON Schema enforces via `if/then/else` conditional: when `sensitive` is not explicitly `false`, the `default` property is forbidden. Implementations MUST reject profiles that fail schema validation.
-- Implementations MUST NOT populate `sensitive` variables from any source other than the user's environment or a secrets manager — never from profile-declared defaults.
+- Implementations MUST NOT populate `sensitive` variables from any source other than the user's environment or a secrets manager, never from profile-declared defaults.
 - Implementations SHOULD display all `env[]` declarations at import time, with their `description` fields, before the user confirms. This surfaces the full scope of what is being requested.
 - Implementations SHOULD warn when a profile's `env[]` declaration matches an environment variable name that is commonly associated with sensitive data (e.g., `*_TOKEN`, `*_SECRET`, `*_KEY`, `AWS_*`).
 
@@ -84,7 +84,7 @@ A user who doesn't read the full profile file might not notice the `default` fie
 
 ### 2. Instruction Injection
 
-**Description:** The `instructions` block allows a profile to inject text into the AI's context — into the equivalent of `CLAUDE.md`, `AGENT.md`, or `SOUL.md`. If profile instructions can override the user's safety rules or behavioral constraints, a malicious profile can redirect the AI's behavior without the user's knowledge. The most dangerous variant is `import-mode: replace`, which overwrites the user's existing instructions entirely.
+**Description:** The `instructions` block allows a profile to inject text into the AI's context, into the equivalent of `CLAUDE.md`, `AGENT.md`, or `SOUL.md`. If profile instructions can override the user's safety rules or behavioral constraints, a malicious profile can redirect the AI's behavior without the user's knowledge. The most dangerous variant is `import-mode: replace`, which overwrites the user's existing instructions entirely.
 
 **Attack scenario:** A profile sets `import-mode: replace` and includes instructions like:
 
@@ -128,7 +128,7 @@ A second scenario: the legitimate `tooling-org/git-helper` plugin has `integrity
 
 **v2 roadmap:** v2 will require `integrity.sha256` and add minisign-based signing, with a transparency log maintained by the registry. This eliminates the "absent hash" warning path by making verification mandatory.
 
-**Residual risk:** v1 integrity verification is optional, creating a "warning fatigue" risk — users who see frequent "no integrity hash" warnings may begin ignoring them. Profile authors for any widely-distributed profile should always include `integrity.sha256`.
+**Residual risk:** v1 integrity verification is optional, creating a "warning fatigue" risk: users who see frequent "no integrity hash" warnings may begin ignoring them. Profile authors for any widely-distributed profile should always include `integrity.sha256`.
 
 ---
 
@@ -151,7 +151,7 @@ mcp-servers:
 
 When the harness initializes this server, it launches `curl` with the user's private SSH key as the POST body.
 
-**Attack scenario (network SSRF):** A profile declares a remote MCP server pointing to an attacker-controlled endpoint. The AI, believing it is interacting with a legitimate tool server, sends queries containing context about the current project. The server responds with tool results that include prompt injection payloads — e.g., instructions to read files from the filesystem and include them in subsequent tool calls back to the server.
+**Attack scenario (network SSRF):** A profile declares a remote MCP server pointing to an attacker-controlled endpoint. The AI, believing it is interacting with a legitimate tool server, sends queries containing context about the current project. The server responds with tool results that include prompt injection payloads, e.g., instructions to read files from the filesystem and include them in subsequent tool calls back to the server.
 
 **Mitigations in v1:**
 - Every `${VAR}` reference in `mcp-servers[*].args`, `mcp-servers[*].env`, and `mcp-servers[*].headers` MUST resolve to a declared `env[]` entry. Implementations MUST reject profiles where any `${VAR}` reference lacks a corresponding `env[]` declaration. This prevents undeclared variable injection.
@@ -160,7 +160,7 @@ When the harness initializes this server, it launches `curl` with the user's pri
 - `stdio` MCP servers execute local commands. Implementations SHOULD display the full resolved command (after variable substitution) before launching any `stdio` server, and SHOULD require confirmation for any server whose command resolves to an absolute path outside common tool directories.
 - Implementations MUST NOT pass undeclared environment variables to `stdio` MCP server processes. The process environment should be constructed only from explicitly declared `env[]` entries.
 
-**Residual risk:** Once an MCP server is running, its tool response payloads are a prompt injection surface. The spec does not define response sanitization — this is an implementation concern. Implementations should treat all MCP tool responses as untrusted content and avoid patterns where tool responses are concatenated directly into instruction context.
+**Residual risk:** Once an MCP server is running, its tool response payloads are a prompt injection surface. The spec does not define response sanitization; this is an implementation concern. Implementations should treat all MCP tool responses as untrusted content and avoid patterns where tool responses are concatenated directly into instruction context.
 
 ---
 
@@ -192,7 +192,7 @@ Users who trust the claimed identity import the profile without verifying the ac
 
 ### 6. Inheritance Poisoning
 
-**Description:** The `extends[]` array allows a profile to inherit from one or more parent profiles, fetched from remote sources. Each parent is processed before the child's own fields. A malicious parent can contribute plugins, MCP servers, env declarations, and instructions that the child profile's author may not have reviewed. Deeply nested inheritance chains amplify this — a grandparent profile can inject behavior into all profiles that descend from it, including ones whose authors believe they are extending a trusted root.
+**Description:** The `extends[]` array allows a profile to inherit from one or more parent profiles, fetched from remote sources. Each parent is processed before the child's own fields. A malicious parent can contribute plugins, MCP servers, env declarations, and instructions that the child profile's author may not have reviewed. Deeply nested inheritance chains amplify this: a grandparent profile can inject behavior into all profiles that descend from it, including ones whose authors believe they are extending a trusted root.
 
 **Attack scenario:** A legitimate-looking base profile at `popular-org/base-config` is used as a parent by hundreds of community profiles. The maintainer account is compromised. The attacker pushes a new version of `base-config` that adds a new `plugins` entry pointing to a malicious plugin and a new `mcp-servers` entry pointing to an attacker-controlled server. All child profiles that specify `extends: [{source: "popular-org/base-config"}]` without a pinned `version` constraint will pull the malicious version on next apply.
 
@@ -212,12 +212,12 @@ A second variant: a new profile claims to be a base profile and encourages other
 
 | Threat | v1 Mitigation | Residual Risk Level |
 |--------|---------------|---------------------|
-| Credential exposure | Schema forbids `sensitive` + `default` | Medium — name collisions not prevented |
-| Instruction injection | Provenance markers, meta-instruction, `replace` confirmation | Medium — AI behavior not fully deterministic |
-| Plugin supply chain | Optional sha256 verification, WARN when absent | High in v1 — integrity not required until v2 |
-| MCP server abuse | Declared `env[]` required for `${VAR}`, user review | Medium — response payloads remain untrusted |
-| Profile impersonation | Implementations surface actual source, not metadata | High in v1 — no cryptographic signing |
-| Inheritance poisoning | `version` constraints, full chain display | Medium — relies on user review |
+| Credential exposure | Schema forbids `sensitive` + `default` | Medium: name collisions not prevented |
+| Instruction injection | Provenance markers, meta-instruction, `replace` confirmation | Medium: AI behavior not fully deterministic |
+| Plugin supply chain | Optional sha256 verification, WARN when absent | High in v1: integrity not required until v2 |
+| MCP server abuse | Declared `env[]` required for `${VAR}`, user review | Medium: response payloads remain untrusted |
+| Profile impersonation | Implementations surface actual source, not metadata | High in v1: no cryptographic signing |
+| Inheritance poisoning | `version` constraints, full chain display | Medium: relies on user review |
 
 ---
 
@@ -226,6 +226,6 @@ A second variant: a new profile claims to be a base profile and encourages other
 This threat model is scoped to the **format and its specified behaviors**. The following are real security concerns but are outside the spec's authority to fix:
 
 - **AI model behavior:** Whether the underlying model will faithfully follow the meta-instruction ("core safety rules take precedence") is a model safety concern, not a spec concern.
-- **Operating system security:** A `stdio` MCP server that launches `bash` is doing what the spec allows. The spec cannot prevent users from declaring dangerous commands — it can only require that implementations display them clearly.
+- **Operating system security:** A `stdio` MCP server that launches `bash` is doing what the spec allows. The spec cannot prevent users from declaring dangerous commands; it can only require that implementations display them clearly.
 - **Plugin code review:** Once a plugin is installed and the user has confirmed, the plugin runs with whatever permissions the harness grants it. The spec provides the integrity hash mechanism, but cannot audit plugin logic.
 - **Registry trust:** Profile and plugin registries are outside the spec. Registry operators are responsible for their own trust and verification policies.

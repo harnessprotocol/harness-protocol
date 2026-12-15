@@ -36,19 +36,19 @@ This Code of Conduct applies within all project spaces, and also applies when an
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by opening a GitHub issue or contacting the maintainers directly via GitHub. All complaints will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately by email to contact@harnessprotocol.io. All complaints will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter.
 
 ## Enforcement Guidelines
 
 Maintainers will follow these guidelines in determining consequences for actions that violate this Code of Conduct:
 
-**1. Correction** — A private written warning with clarification of the nature of the violation and an explanation of why the behavior was inappropriate.
+**1. Correction**: A private written warning with clarification of the nature of the violation and an explanation of why the behavior was inappropriate.
 
-**2. Warning** — A warning with consequences for continued behavior. No interaction with the people involved for a specified period of time.
+**2. Warning**: A warning with consequences for continued behavior. No interaction with the people involved for a specified period of time.
 
-**3. Temporary Ban** — A temporary ban from any sort of interaction or public communication with the project for a specified period of time.
+**3. Temporary Ban**: A temporary ban from any sort of interaction or public communication with the project for a specified period of time.
 
-**4. Permanent Ban** — A permanent ban from any sort of public interaction within the project community.
+**4. Permanent Ban**: A permanent ban from any sort of public interaction within the project community.
 
 ## Attribution
 
