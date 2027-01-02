@@ -375,8 +375,11 @@
               },
               "url": {
                 "type": "string",
-                "format": "uri",
-                "description": "Server endpoint URL. Implementations MUST treat the server as untrusted remote content."
+                "anyOf": [
+                  { "format": "uri" },
+                  { "pattern": "\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}" }
+                ],
+                "description": "Server endpoint URL. May reference env[] declarations as ${VAR_NAME}; the value must be a URI once they are substituted. Implementations MUST treat the server as untrusted remote content."
               },
               "headers": {
                 "type": "object",

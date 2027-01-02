@@ -14,6 +14,10 @@ Work on the **v2 milestone** continues. v2 is **additive**: it introduces two ne
 
 This layer is in **Review** status under the HEP process and is not yet released. Its schema mirror under `website/public/schema/v2/` is published at release, not during draft.
 
+### Fixed
+
+- **`harness.schema.json` accepts `${VAR_NAME}` in a remote server's `url`**, as [protocol/mcp-declarations.md](protocol/mcp-declarations.md) already allows. Before, `format: uri` rejected it, so a key in a URL could only be written as plain text.
+
 ## [v1.1.0] — 2026-07-27
 
 **Exchange layer accepted** — the first of the two v2-milestone layers to ship; Registry remains in Review (see Unreleased above). [HEP-7](heps/hep-0007-exchange-layer.md) moves from Review to **Accepted**: both the format prototype (schema, examples, eval tests) and the runtime prototype (ed25519/X25519 signing and verification, canonicalization, and the `harness exchange keygen/offer/accept` flow, shipped in [harness-kit](https://github.com/harnessprotocol/harness-kit)) are satisfied. Backward-compatible: Exchange adds no `harness.yaml` fields, the `version` field stays `"1"`, and the v1 schema `$id` is unchanged.

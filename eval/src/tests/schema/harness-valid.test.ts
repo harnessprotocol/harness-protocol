@@ -119,6 +119,21 @@ describe('Schema Conformance — Valid Documents', () => {
       expect(result.valid, result.errors.join('\n')).toBe(true)
     })
 
+    it.each([
+      ['https://example.com/mcp?api_key=${API_KEY}', true],
+      ['https://${API_HOST}/mcp', true],
+      ['${SERVER_URL}', true],
+      ['not a url', false],
+      ['https://example.com/mcp?api_key=${}', false],
+    ])('url %s: %s', (url, valid) => {
+      const result = validateHarness({
+        version: '1',
+        metadata: { name: 'transport-test', description: 'Transport test profile' },
+        'mcp-servers': { myserver: { transport: 'http', url } },
+      })
+      expect(result.valid, result.errors.join('\n')).toBe(valid)
+    })
+
     it('sse transport passes', () => {
       const doc = {
         version: '1',
