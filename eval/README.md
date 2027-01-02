@@ -12,9 +12,9 @@ pnpm test
 
 ## What's Tested
 
-**253 tests** across 14 test files validating the testable claims from the spec.
+The tests check every claim in the spec that code can check.
 
-### Schema Conformance (83 tests)
+### Schema Conformance
 
 Validates `harness.schema.json` and `plugin.schema.json` using Ajv 2020-12.
 
@@ -24,8 +24,11 @@ Validates `harness.schema.json` and `plugin.schema.json` using Ajv 2020-12.
 - **Skills** (`skills.test.ts`) — First-class `skills` section (HEP-4): required fields, name pattern, loading enum, integrity hash, `additionalProperties`.
 - **MCP modernization** (`mcp-modernization.test.ts`) — `streamable-http` transport, `http` alias, legacy `sse`, server `source`/`version`/`integrity` provenance, integrity rejected on remote transports (HEP-5).
 - **Policy** (`policy.test.ts`) — Governance `policy` section (HEP-6): allow/deny source lists, permission ceilings, `require-integrity`, structural rejections.
+- **Exchange** (`exchange.test.ts`) — Signed offer envelope (HEP-7).
+- **Registry** (`registry.test.ts`) — Registry document format (HEP-8).
+- **Kit compatibility** (`kit-compatibility.test.ts`) — The v2 editor schema for files Harness Kit writes.
 
-### Semantic Validation (12 tests)
+### Semantic Validation
 
 Cross-field constraints that JSON Schema can't express (`semantic.ts`):
 
@@ -34,7 +37,7 @@ Cross-field constraints that JSON Schema can't express (`semantic.ts`):
 - `skills[].name` must be unique
 - `env[].name` must be unique
 
-### Inheritance Resolution (59 tests)
+### Inheritance Resolution
 
 Reference implementation of the merge rules from `protocol/inheritance.md` (`resolver.ts`):
 
@@ -56,7 +59,7 @@ Also tests: multi-parent resolution, 3-level chains, fragment composition, circu
 
 Includes an end-to-end test reproducing the 3-level inheritance example from the spec (org-base → data-team → alice-data-engineer) and verifying every row of the expected effective configuration table.
 
-### Compiler — Claude Code Target (20 tests)
+### Compiler — Claude Code Target
 
 Compiles a resolved `EffectiveConfiguration` to Claude Code native config files (`compiler.ts`):
 
@@ -68,21 +71,21 @@ Compiles a resolved `EffectiveConfiguration` to Claude Code native config files 
 | `.mcp.json` | `mcp-servers` with `transport` → `type` rename |
 | `.claude/settings.json` | `permissions` (allow, deny, additionalDirectories) |
 
-### Source Resolution (29 tests)
+### Source Resolution
 
 Source format parsing and version resolution (`source.ts`):
 
 - Source string parsing: remote (`owner/repo`), remote with path, local (`./`, `../`), invalid formats
 - Version resolution: exact match, caret (`^`), tilde (`~`), gte (`>=`), pre-release handling, edge cases
 
-### Application Semantics (30 tests)
+### Application Semantics
 
 Variable substitution and error categorization (`substitute.ts`):
 
 - **Effective configuration** (`effective-config.test.ts`) — Variable substitution in all MCP server transport fields, default value fallback, missing required variable errors, substitution scope boundaries
 - **Error categories** (`error-categories.test.ts`) — Classification of all 16 error types into fatal/warning/informational tiers
 
-### Real-World Scenarios (19 tests)
+### Real-World Scenarios
 
 End-to-end pipelines proving the spec works in practice:
 

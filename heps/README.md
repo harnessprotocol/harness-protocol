@@ -10,5 +10,7 @@ This directory contains all filed HEPs. The HEP process is described in [CONTRIB
 | [HEP-4](hep-0004-skills.md) | First-class skills declaration | Standards Track | Accepted |
 | [HEP-5](hep-0005-mcp-modernization.md) | MCP transport modernization and server provenance | Standards Track | Accepted |
 | [HEP-6](hep-0006-governance-layer.md) | Team governance layer (managed policy) | Standards Track | Accepted |
+| [HEP-7](hep-0007-exchange-layer.md) | Exchange layer: peer-to-peer harness fragment sharing | Standards Track | Accepted |
+| [HEP-8](hep-0008-registry-layer.md) | Registry layer: hosted discovery for harnesses | Standards Track | Review |
 
 To propose a new HEP, see [Submitting a HEP](../CONTRIBUTING.md#submitting-a-hep).
